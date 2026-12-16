@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Matteträning</title>
+<meta name="claude:search" content="An interactive math practice app for children in second and third grade. Kids pick a topic such as plus, minus, times tables, division, place value, telling time, fractions or story problems, answer on a big number pad, and tap Show me how for a picture explanation with blocks, dot arrays or a clock. Bright yellow and blue design with stars, rounds of ten questions and a progress view for parents, in Swedish with an English option.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111735);--ink:light-dark(#1d2b64,#eef1ff);--soft:light-dark(#56628f,#aeb7e0);--sun:light-dark(#ffd23f,#26306a);--sunInk:light-dark(#1d2b64,#ffd95c);--card:light-dark(#eef2ff,#1b2350);--line:light-dark(#cfd7f6,#3a4888);--blue:light-dark(#2f6bff,#7aa0ff);--coral:light-dark(#ff5a5f,#ff8286);--gold:#ffc21a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:600 17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;--u:10px}
+@media(min-width:600px){body{--u:12px}}
+h1,h2,h3,.big,.pad button,.nextb,.opts button{font-family:Fredoka,Nunito,system-ui,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.band{padding:clamp(20px,3.5vw,44px) max(5vw,16px)}
+.wrap{max-width:1100px;margin:0 auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hd{background:var(--sun);color:var(--sunInk);padding-bottom:18px}
+.row1{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font-size:clamp(34px,6vw,52px);line-height:1.05;margin:0;font-weight:700}
+.intro{margin:8px 0 16px;max-width:62ch}
+.star{display:flex;align-items:center;gap:6px;background:var(--bg);color:var(--ink);padding:6px 16px 6px 10px;border-radius:999px;font-weight:800}
+.star svg{width:28px;height:28px}
+.star b{font:600 22px Fredoka,sans-serif}
+.ctl{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.seg{display:inline-flex;padding:4px;border-radius:999px;background:light-dark(rgba(29,43,100,.12),rgba(255,255,255,.1))}
+.seg button{border:0;background:none;padding:0 18px;min-height:44px;border-radius:999px;font-weight:800}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.topics{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 8px;scroll-snap-type:x proximity}
+.topics button{flex:none;scroll-snap-align:start;display:flex;align-items:center;gap:10px;border:0;background:var(--bg);color:var(--ink);border-radius:18px;padding:8px 16px 8px 8px;min-height:58px;font-weight:800;box-shadow:0 3px 0 light-dark(rgba(29,43,100,.25),rgba(0,0,0,.45))}
+.topics button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font:700 21px/1 Fredoka,sans-serif;color:var(--ct);background:var(--c)}
+</style>
+<header class="band hd"><div class="wrap">
+  <div class="row1">
+    <h1 data-t="h1">Nu räknar vi!</h1>
+    <div class="star" aria-live="polite"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,1.8 15,8.4 22.2,9.2 16.8,14.1 18.3,21.2 12,17.6 5.7,21.2 7.2,14.1 1.8,9.2 9,8.4" fill="#ffc21a" stroke="#b07f00" stroke-width="1.4" stroke-linejoin="round"/></svg><b id="stars">0</b><span data-t="stars">stjärnor</span></div>
+  </div>
+  <p class="intro" data-t="intro">Välj ett område, svara med sifferknapparna och tryck på ”Visa hur” när du vill ha hjälp.</p>
+  <div class="ctl">
+    <div class="seg" id="gradeSeg"><button id="g2" data-g="2" data-t="g2">Åk 2</button><button id="g3" data-g="3" data-t="g3">Åk 3</button></div>
+    <div class="seg" id="langSeg"><button id="len" data-l="en">English</button><button id="lsv" data-l="sv">Svenska</button></div>
+  </div>
+  <nav class="topics" id="topics" aria-label="Områden"></nav>
+</div></header>
+
+<style>
+.tbl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:18px;font-weight:800}
+.tbl:empty{display:none}
+.tbl button{min-width:44px;min-height:44px;border:2px solid var(--line);background:var(--bg);border-radius:12px;font-weight:800;padding:0 10px}
+.tbl button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pl{display:grid;gap:18px 40px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:780px){.pl{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:start}.ans{padding-top:40px}}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;color:var(--soft);font-weight:800}
+.dots{display:flex;gap:7px;flex-wrap:wrap}
+.dots i{width:16px;height:16px;border-radius:50%;background:var(--line)}
+.dots i.a{background:var(--gold)}.dots i.b{background:var(--blue)}.dots i.c{background:var(--coral)}
+.dots i.cur{outline:3px solid var(--ink);outline-offset:2px}
+.prompt{font-weight:800;font-size:20px;margin:14px 0 6px}
+.prompt.story{font-size:clamp(20px,3vw,24px);line-height:1.45;max-width:34ch}
+.big{font-size:clamp(46px,9vw,74px);font-weight:600;line-height:1.1;display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin:8px 0}
+.box{min-width:2.3em;height:1.35em;border-radius:18px;border:4px solid var(--ink);display:inline-grid;place-items:center;padding:0 .25em;background:var(--bg)}
+.box:empty::after{content:"";width:4px;height:.75em;background:var(--ink);animation:bl 1s steps(1) infinite}
+@keyframes bl{50%{opacity:0}}
+.box.ok{border-color:var(--blue);background:var(--blue);color:#fff}
+.box.bad{border-color:var(--coral);color:var(--coral)}
+.fb{min-height:1.6em;font-weight:800;font-size:19px;margin:4px 0}
+.fb.good{color:var(--blue)}.fb.bad{color:var(--coral)}
+.vis{margin:10px 0}
+.clk{width:min(250px,68vw);display:block}
+.hint .clk{width:min(240px,66vw)}
+.shape{width:min(230px,62vw);display:block}
+.shape.bar{width:min(340px,86vw)}
+.how{border:3px solid var(--ink);background:none;border-radius:999px;padding:0 22px;min-height:48px;font-weight:800;margin-top:8px}
+.hint{margin-top:14px;background:var(--card);border-radius:20px;padding:16px 18px}
+.hint p{margin:0 0 10px;max-width:60ch}
+.steps{display:grid;gap:8px;margin-top:6px}
+.st{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:10px;align-items:baseline;font:600 21px Fredoka,sans-serif}
+.st span{font:800 15px Nunito,sans-serif;color:var(--soft)}
+.st b,.sent b{color:var(--blue)}
+.chk,.sent{font:600 20px Fredoka,sans-serif;margin:12px 0 0}
+.clue{font-weight:800}
+.pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:420px}
+.pad button{min-height:64px;border:0;border-radius:18px;background:var(--card);font-size:30px;font-weight:600;box-shadow:0 4px 0 var(--line);touch-action:manipulation}
+.pad button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+.pad .okk{background:var(--blue);color:#fff;font-size:22px;box-shadow:0 4px 0 light-dark(#1b47b8,#3a5fc0)}
+.pad button:disabled{opacity:.4;cursor:default}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:420px}
+.opts button{min-height:88px;border:3px solid var(--line);background:var(--bg);border-radius:20px;font-size:32px;font-weight:600}
+.opts button:disabled{cursor:default}
+.opts button.no{border-color:var(--coral);color:var(--coral);opacity:.55}
+.opts button.yes{border-color:var(--blue);background:var(--blue);color:#fff}
+.fr{display:inline-flex;flex-direction:column;align-items:center;line-height:1}
+.fr i{display:block;width:1.1em;height:3px;background:currentColor;margin:5px 0}
+.nextb{margin-top:14px;width:100%;max-width:420px;min-height:60px;border:0;border-radius:18px;background:var(--coral);color:#fff;font-size:24px;font-weight:600;box-shadow:0 4px 0 light-dark(#c4383d,#a8393d)}
+.blk{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end}
+.gh{display:flex;flex-wrap:wrap;gap:6px}
+.gt{display:flex;gap:4px}
+.go{display:grid;grid-template-columns:repeat(5,var(--u));gap:4px}
+i.h,i.t,i.o{display:block;flex:none}
+i.h{width:calc(var(--u)*10);height:calc(var(--u)*10);background:#2f6bff linear-gradient(rgba(255,255,255,.35) 1px,transparent 1px),#2f6bff;background-image:linear-gradient(rgba(255,255,255,.35) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.35) 1px,transparent 1px);background-size:var(--u) var(--u);box-shadow:inset 0 0 0 2px #163a9e;border-radius:3px}
+i.t{width:var(--u);height:calc(var(--u)*10);background-color:#ff5a5f;background-image:linear-gradient(rgba(255,255,255,.5) 1px,transparent 1px);background-size:var(--u) var(--u);box-shadow:inset 0 0 0 1.5px #b3262b;border-radius:2px}
+i.o{width:var(--u);height:var(--u);background:#ffc21a;box-shadow:inset 0 0 0 1.5px #a87800;border-radius:2px}
+.pair{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:8px 0 12px}
+.plus{font:600 38px Fredoka,sans-serif}
+.leg{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-end;margin:6px 0}
+.leg div{display:flex;align-items:flex-end;gap:8px;font:600 20px Fredoka,sans-serif}
+.arr{display:grid;gap:6px;margin:8px 0}
+.arr div{display:flex;align-items:center;gap:5px}
+.arr i{width:18px;height:18px;border-radius:50%;background:var(--blue);flex:none}
+.arr div:nth-child(even) i{background:var(--coral)}
+.arr b{margin-left:10px;font:600 21px Fredoka,sans-serif}
+.grps{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}
+.grps div{border:3px dashed var(--line);border-radius:16px;padding:8px;display:grid;grid-template-columns:repeat(5,14px);gap:4px}
+.grps i{width:14px;height:14px;border-radius:50%;background:var(--blue)}
+.pv{display:flex;gap:8px;margin:8px 0}
+.pv div{width:96px;border-radius:14px;padding:8px;text-align:center;background:var(--c)}
+.pv small{display:block;font-weight:800;font-size:13px}
+.pv b{font:600 40px Fredoka,sans-serif}
+.end{grid-column:1/-1;text-align:center;display:grid;justify-items:center;gap:8px;padding:16px 0}
+.end svg{width:110px;height:110px}
+.end h2{margin:0}
+.endScore{font:600 24px Fredoka,sans-serif;margin:6px 0 0}
+.end p{margin:0;max-width:44ch}
+</style>
+<main class="band"><div class="wrap">
+  <div class="tbl" id="tbl"></div>
+  <section id="play" aria-live="polite"></section>
+</div></main>
+
+<style>
+.par{background:var(--card)}
+h2{font-size:clamp(30px,4.5vw,42px);line-height:1.05;margin:0 0 8px;font-weight:600}
+h3{font-size:24px;line-height:1.1;margin:0 0 10px;font-weight:600}
+.pgrid{display:grid;gap:32px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:780px){.pgrid{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}}
+.par p{margin:0;color:var(--soft);max-width:60ch}
+.bars{display:grid;gap:12px;margin-top:18px}
+.bar{display:grid;grid-template-columns:8em minmax(0,1fr) 4.6em;gap:12px;align-items:center;font-weight:800}
+.bar .tr{height:14px;border-radius:99px;background:var(--bg);overflow:hidden}
+.bar .tr i{display:block;height:100%;background:var(--blue);border-radius:99px}
+.bar small{color:var(--soft);font-size:14px;text-align:end}
+.reset{border:2px solid var(--line);background:none;border-radius:999px;padding:0 18px;min-height:44px;font-weight:800;margin-top:22px}
+ol{margin:0;padding-left:1.3em;display:grid;gap:10px}
+.pbox{background:var(--bg);border-radius:20px;padding:20px}
+</style>
+<section class="band par"><div class="wrap pgrid">
+  <div>
+    <h2 data-t="parents">För föräldrar</h2>
+    <p data-t="parentsSub">Rätt på första försöket utan hjälp, per område. Sparas bara på den här enheten.</p>
+    <div class="bars" id="bars"></div>
+    <button class="reset" id="reset" data-t="reset">Nollställ</button>
+  </div>
+  <div class="pbox">
+    <h3 data-t="tipsH">Tips för att öva tillsammans</h3>
+    <ol id="tips"></ol>
+  </div>
+</div></section>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+const T={
+en:{h1:"Let's do math!",intro:"Pick a topic, answer on the number pad, and tap “Show me how” whenever you want help.",g2:"Grade 2",g3:"Grade 3",stars:"stars",
+topics:{add:"Plus",sub:"Minus",mul:"Times",div:"Divide",place:"Place value",clock:"Clock",frac:"Fractions",word:"Story problems"},
+tables:"Tables",all:"All",qOf:"Question {i} of 10",check:"Check",next:"Next",how:"Show me how",hide:"Hide help",del:"Delete",
+good:["Great job!","Super!","You got it!","Well done!","Brilliant!"],
+helped:"Right! Using help is a smart way to learn.",
+w1:"Not quite. Look at the help and try again.",
+w2:"The answer is {a}. Look at how it works, then tap Next.",
+calcQ:"Solve it:",blocksQ:"What number do the blocks show?",digitQ:"Which digit is in the {p} in {n}?",
+pH:"hundreds place",pT:"tens place",pO:"ones place",clockQ:"What time does the clock show?",fracQ:"How much of the shape is colored?",
+hundreds:"Hundreds",tens:"Tens",ones:"Ones",so:"so",
+hAdd:"Split both numbers into hundreds, tens and ones. Add each part, then put the parts together.",
+hSub:"Take away one part at a time: first the hundreds, then the tens, then the ones. If the ones are tricky, jump down to the nearest ten first.",
+check2:"Check it: {x} + {b} = {a}",
+hMul:"{a} {s} {b} means {a} groups with {b} in each group. Count the dots {b} at a time:",
+hDiv:"Share {t} dots equally into {b} groups. How many land in each group? You can also think: {b} {s} ? = {t}",
+hBlocks:"Each big square is 100, each stick is 10 and each small cube is 1. Count each kind, then add them up.",
+hDigit:"Every digit has its own place:",
+hClock:"The short coral hand shows the hour. The long blue hand shows the minutes: each number it points to is 5 more minutes.",
+hFrac:"Count all the equal parts. That number goes on the bottom. Then count the colored parts. That number goes on top.",
+hFracF:"There are {n} equal parts, so {n} goes on the bottom. {k} parts are colored, so {k} goes on top.",
+hWord:"Read it slowly and ask: what is happening in the story?",
+c_add:"Something is added, so we put together: +",c_sub:"Something is given away, so we take away: −",c_mul:"There are equal groups, so we multiply: {s}",c_div:"Things are shared equally, so we divide: {s}",
+sentence:"Number sentence:",
+wp_add:"{n} has {a} {it}. {m} gives {n} {b} more. How many {it} does {n} have now?",
+wp_sub:"{n} has {a} {it} and gives {b} of them to {m}. How many {it} does {n} have left?",
+wp_mul:"There are {a} bags with {b} {it} in each bag. How many {it} are there in total?",
+wp_div:"{n} shares {a} {it} equally among {b} friends. How many {it} does each friend get?",
+items:["apples","stickers","marbles","books","cookies","shells"],
+done:"Round complete!",score:"{k} of 10 right on the first try",again:"Play again",
+msgs:["Good effort! Use “Show me how” and play this round again.","Good work! A few more rounds and it will feel easy.","Amazing! Try another topic, or Grade 3."],
+parents:"For parents",parentsSub:"Answers right on the first try without help, per topic. Saved on this device only.",
+ofN:"{r} of {n}",notYet:"Not yet",reset:"Reset progress",resetSure:"Tap again to reset",tipsH:"Tips for practising together",
+tips:["Short and often works best: one round of 10 questions a day, about 5–10 minutes.","Ask your child to explain how they got the answer. Saying it out loud builds understanding.","Use real things too: Lego bricks or pasta for tens and ones, coins, and a real clock.","Praise effort and the way of thinking, not only right answers."]},
+sv:{h1:"Nu räknar vi!",intro:"Välj ett område, svara med sifferknapparna och tryck på ”Visa hur” när du vill ha hjälp.",g2:"Åk 2",g3:"Åk 3",stars:"stjärnor",
+topics:{add:"Plus",sub:"Minus",mul:"Gånger",div:"Delat",place:"Talens värde",clock:"Klockan",frac:"Bråk",word:"Textuppgifter"},
+tables:"Tabeller",all:"Alla",qOf:"Fråga {i} av 10",check:"Svara",next:"Nästa",how:"Visa hur",hide:"Dölj hjälpen",del:"Sudda",
+good:["Bra jobbat!","Super!","Rätt!","Snyggt!","Toppen!"],
+helped:"Rätt! Att använda hjälpen är ett smart sätt att lära sig.",
+w1:"Inte riktigt. Titta på hjälpen och försök igen.",
+w2:"Svaret är {a}. Titta på hur man gör och tryck sedan på Nästa.",
+calcQ:"Räkna ut:",blocksQ:"Vilket tal visar klossarna?",digitQ:"Vilken siffra står på {p} i talet {n}?",
+pH:"hundratalsplatsen",pT:"tiotalsplatsen",pO:"entalsplatsen",clockQ:"Vad visar klockan?",fracQ:"Hur stor del av figuren är färgad?",
+hundreds:"Hundratal",tens:"Tiotal",ones:"Ental",so:"alltså",
+hAdd:"Dela upp båda talen i hundratal, tiotal och ental. Addera varje del och lägg sedan ihop delarna.",
+hSub:"Ta bort en del i taget: först hundratalen, sedan tiotalen, sist entalen. Om entalen är kluriga, hoppa först ner till närmaste tiotal.",
+check2:"Kontrollera: {x} + {b} = {a}",
+hMul:"{a} {s} {b} betyder {a} grupper med {b} i varje grupp. Räkna prickarna {b} i taget:",
+hDiv:"Dela {t} prickar lika i {b} grupper. Hur många hamnar i varje grupp? Du kan också tänka: {b} {s} ? = {t}",
+hBlocks:"Varje stor ruta är 100, varje stav är 10 och varje liten kub är 1. Räkna varje sort och lägg ihop.",
+hDigit:"Varje siffra har sin egen plats:",
+hClock:"Den korta röda visaren visar timmen. Den långa blå visaren visar minuterna: varje siffra den pekar på är 5 minuter till.",
+hFrac:"Räkna alla lika stora delar. Det talet skrivs under strecket. Räkna sedan de färgade delarna. Det talet skrivs över strecket.",
+hFracF:"Det finns {n} lika stora delar, så {n} skrivs under strecket. {k} delar är färgade, så {k} skrivs över strecket.",
+hWord:"Läs långsamt och fråga dig: vad händer i berättelsen?",
+c_add:"Något läggs till, så vi lägger ihop: +",c_sub:"Något ges bort, så vi tar bort: −",c_mul:"Det finns lika stora grupper, så vi multiplicerar: {s}",c_div:"Saker delas lika, så vi dividerar: {s}",
+sentence:"Uträkning:",
+wp_add:"{n} har {a} {it}. {m} ger {n} {b} till. Hur många {it} har {n} nu?",
+wp_sub:"{n} har {a} {it} och ger {b} av dem till {m}. Hur många {it} har {n} kvar?",
+wp_mul:"Det finns {a} påsar med {b} {it} i varje påse. Hur många {it} finns det totalt?",
+wp_div:"{n} delar {a} {it} lika mellan {b} kompisar. Hur många {it} får varje kompis?",
+items:["äpplen","klistermärken","kulor","böcker","kakor","snäckor"],
+done:"Rundan är klar!",score:"{k} av 10 rätt på första försöket",again:"Spela igen",
+msgs:["Bra försök! Använd ”Visa hur” och spela rundan igen.","Bra jobbat! Några rundor till så känns det lätt.","Fantastiskt! Prova ett annat område, eller åk 3."],
+parents:"För föräldrar",parentsSub:"Rätt på första försöket utan hjälp, per område. Sparas bara på den här enheten.",
+ofN:"{r} av {n}",notYet:"Inte än",reset:"Nollställ",resetSure:"Tryck igen för att nollställa",tipsH:"Tips för att öva tillsammans",
+tips:["Kort och ofta fungerar bäst: en runda med 10 frågor om dagen, ungefär 5–10 minuter.","Be ditt barn förklara hur hen tänkte. Att säga det högt bygger förståelse.","Använd riktiga saker också: legobitar eller pasta för tiotal och ental, mynt och en riktig klocka.","Beröm ansträngningen och sättet att tänka, inte bara rätt svar."]}
+};
+
+const TOP=['add','sub','mul','div','place','clock','frac','word'];
+const NAMES=['Mia','Leo','Sara','Omar','Ella','Noah','Alva','Liam','Nora','Adam'];
+const KEY='mathPractice.v1';
+let S={lang:'sv',grade:2,topic:'add',table:0,stars:0,stats:{}};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s==='object')S={...S,...s}}catch(e){}
+const fix=()=>{if(!TOP.includes(S.topic))S.topic='add';if(S.grade!==2&&S.grade!==3)S.grade=2;if(!T[S.lang])S.lang='sv';if(!S.stats||typeof S.stats!=='object')S.stats={};S.stars=+S.stars||0;S.table=+S.table||0};
+fix();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const D=()=>T[S.lang];
+const t=(k,v)=>{let s=D()[k];if(s==null)return k;if(v)s=s.replace(/\{(\w+)\}/g,(m,x)=>v[x]!=null?v[x]:m);return s};
+const op=o=>({add:'+',sub:'−',mul:S.lang==='sv'?'·':'×',div:S.lang==='sv'?'/':'÷'})[o];
+const parts=n=>[Math.floor(n/100)*100,Math.floor(n%100/10)*10,n%10];
+const step=(l,h)=>`<div class="st"><span>${l}</span><div>${h}</div></div>`;
+const rep=(s,k)=>s.repeat(Math.max(0,k));
+const STAR='<svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,1.8 15,8.4 22.2,9.2 16.8,14.1 18.3,21.2 12,17.6 5.7,21.2 7.2,14.1 1.8,9.2 9,8.4" fill="#ffc21a" stroke="#b07f00" stroke-width="1.2" stroke-linejoin="round"/></svg>';
+const MINICLK='<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M12 7v5l3.5 2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
+
+function blocks(n){
+  const h=Math.floor(n/100),tn=Math.floor(n/10)%10,o=n%10;
+  return `<div class="blk">${h?`<div class="gh">${rep('<i class="h"></i>',h)}</div>`:''}${tn?`<div class="gt">${rep('<i class="t"></i>',tn)}</div>`:''}${o?`<div class="go">${rep('<i class="o"></i>',o)}</div>`:''}</div>`;
+}
+function clockSVG(h,m,mins){
+  const P=(r,deg)=>[110+r*Math.sin(deg*Math.PI/180),110-r*Math.cos(deg*Math.PI/180)].map(v=>v.toFixed(1));
+  let s=`<svg class="clk" viewBox="${mins?'-28 -28 276 276':'0 0 220 220'}" role="img" aria-label="${t('clockQ')}"><circle cx="110" cy="110" r="104" fill="#fff" stroke="#1d2b64" stroke-width="7"/>`;
+  for(let i=0;i<60;i++){const[a,b]=P(i%5?93:86,i*6),[c,d]=P(98,i*6);s+=`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="#1d2b64" stroke-width="${i%5?2:4}"/>`}
+  for(let i=1;i<=12;i++){const[x,y]=P(70,i*30);s+=`<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" font-family="Fredoka,sans-serif" font-size="25" font-weight="600" fill="#1d2b64">${i}</text>`}
+  if(mins)for(let i=0;i<12;i++){const[x,y]=P(123,i*30);s+=`<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" font-family="Fredoka,sans-serif" font-size="16" font-weight="600" fill="var(--blue)">${String(i*5).padStart(2,'0')}</text>`}
+  const[hx,hy]=P(52,((h%12)+m/60)*30),[mx,my]=P(84,m*6);
+  return s+`<line x1="110" y1="110" x2="${hx}" y2="${hy}" stroke="#ff5a5f" stroke-width="11" stroke-linecap="round"/><line x1="110" y1="110" x2="${mx}" y2="${my}" stroke="#2f6bff" stroke-width="6" stroke-linecap="round"/><circle cx="110" cy="110" r="8" fill="#1d2b64"/></svg>`;
+}
+function pie(n,k){
+  let s='<svg class="shape" viewBox="0 0 200 200" role="img" aria-label="shape">';
+  for(let i=0;i<n;i++){const a0=i/n*2*Math.PI,a1=(i+1)/n*2*Math.PI;
+    s+=`<path d="M100 100L${(100+90*Math.sin(a0)).toFixed(2)} ${(100-90*Math.cos(a0)).toFixed(2)}A90 90 0 ${a1-a0>Math.PI?1:0} 1 ${(100+90*Math.sin(a1)).toFixed(2)} ${(100-90*Math.cos(a1)).toFixed(2)}Z" fill="${i<k?'#ff5a5f':'#fff'}" stroke="#1d2b64" stroke-width="4" stroke-linejoin="round"/>`}
+  return s+'</svg>';
+}
+function bar(n,k){
+  const w=300/n;let s='<svg class="shape bar" viewBox="0 0 320 90" role="img" aria-label="shape">';
+  for(let i=0;i<n;i++)s+=`<rect x="${(10+i*w).toFixed(2)}" y="10" width="${w.toFixed(2)}" height="70" fill="${i<k?'#ff5a5f':'#fff'}" stroke="#1d2b64" stroke-width="4"/>`;
+  return s+'</svg>';
+}
+const fracHtml=x=>{const[a,b]=x.split('/');return `<span class="fr"><b>${a}</b><i></i><b>${b}</b></span>`};
+const tbl=()=>S.table||pick(S.grade===2?[2,3,4,5,10]:[2,3,4,5,6,7,8,9,10]);
+const fill4=(a,c,extra)=>{const o=[a];for(const x of c){if(o.length===4)break;if(!o.includes(x))o.push(x)}let g=0;while(o.length<4&&g++<50){const x=extra();if(!o.includes(x))o.push(x)}return shuf(o)};
+
+const gen={
+  add(){let a,b;if(S.grade===2){if(Math.random()<.4){a=R(11,89);b=R(2,9)}else{a=R(11,79);b=R(10,99-a)}}else{a=R(100,799);b=R(11,999-a)}
+    return {kind:'num',ans:a+b,prompt:()=>t('calcQ'),expr:()=>`${a} + ${b}`,hint:f=>{
+      const pa=parts(a),pb=parts(b),nm=['hundreds','tens','ones'],sums=[];let r='';
+      for(let k=0;k<3;k++)if(pa[k]||pb[k]){const s=pa[k]+pb[k];sums.push(s);r+=step(t(nm[k]),`${pa[k]} + ${pb[k]} = <b>${s}</b>`)}
+      r+=step('',`${sums.join(' + ')} = <b>${f?a+b:'?'}</b>`);
+      return `<p>${t('hAdd')}</p>${a<100&&b<100?`<div class="pair">${blocks(a)}<span class="plus">+</span>${blocks(b)}</div>`:''}<div class="steps">${r}</div>`}}},
+  sub(){let a,b;if(S.grade===2){a=R(20,99);b=Math.random()<.4?R(2,9):R(10,a-3)}else{a=R(150,999);b=R(11,a-10)}
+    return {kind:'num',ans:a-b,prompt:()=>t('calcQ'),expr:()=>`${a} − ${b}`,hint:f=>{
+      const pb=parts(b),nm=['hundreds','tens','ones'],rows=[];let cur=a;
+      [0,1,2].forEach(k=>{const v=pb[k];if(!v)return;
+        if(k===2){const u=cur%10;if(v>u&&u>0){rows.push([t('ones'),cur,u]);cur-=u;rows.push(['',cur,v-u]);cur-=v-u;return}}
+        rows.push([t(nm[k]),cur,v]);cur-=v});
+      return `<p>${t('hSub')}</p><div class="steps">${rows.map(([l,x,y],i)=>step(l,`${x} − ${y} = <b>${i===rows.length-1&&!f?'?':x-y}</b>`)).join('')}</div>${f?`<p class="chk">${t('check2',{x:a-b,b,a})}</p>`:''}`}}},
+  mul(){const b=tbl(),a=R(2,10);
+    return {kind:'num',ans:a*b,prompt:()=>t('calcQ'),expr:()=>`${a} ${op('mul')} ${b}`,hint:f=>`<p>${t('hMul',{a,b,s:op('mul')})}</p><div class="arr">${Array.from({length:a},(_,i)=>`<div>${rep('<i></i>',b)}<b>${i===a-1&&!f?'?':(i+1)*b}</b></div>`).join('')}</div>`}},
+  div(){const b=tbl(),q=R(2,10),tt=b*q;
+    return {kind:'num',ans:q,prompt:()=>t('calcQ'),expr:()=>`${tt} ${op('div')} ${b}`,hint:f=>`<p>${t('hDiv',{t:tt,b,s:op('mul')})}</p><div class="grps">${Array.from({length:b},()=>`<div>${rep('<i></i>',q)}</div>`).join('')}</div>${f?`<p class="chk">${b} ${op('mul')} ${q} = ${tt}, ${t('so')} ${tt} ${op('div')} ${b} = ${q}</p>`:''}`}},
+  place(){
+    if(Math.random()<.5){const n=S.grade===2?R(11,199):R(101,999),h=Math.floor(n/100),tn=Math.floor(n/10)%10,o=n%10;
+      return {kind:'num',ans:n,prompt:()=>t('blocksQ'),expr:()=>'',vis:()=>blocks(n),hint:f=>`<p>${t('hBlocks')}</p><div class="leg"><div><i class="h"></i>= 100</div><div><i class="t"></i>= 10</div><div><i class="o"></i>= 1</div></div>${f?`<div class="steps">${[[h,100,'hundreds'],[tn,10,'tens'],[o,1,'ones']].filter(x=>x[0]).map(([c,v,nm])=>step(t(nm),`${c} ${op('mul')} ${v} = <b>${c*v}</b>`)).join('')}${step('',`= <b>${n}</b>`)}</div>`:''}`}}
+    const n=S.grade===2?R(12,199):R(102,999),p=pick(n>=100?['H','T','O']:['T','O']),ds=String(n).split('');
+    const d=p==='H'?Math.floor(n/100):p==='T'?Math.floor(n/10)%10:n%10;
+    return {kind:'num',ans:d,prompt:()=>t('digitQ',{p:t('p'+p),n}),expr:()=>'',hint:()=>{
+      const nm=ds.length===3?['hundreds','tens','ones']:['tens','ones'],cl=ds.length===3?['#2f6bff','#ff5a5f','#ffc21a']:['#ff5a5f','#ffc21a'];
+      return `<p>${t('hDigit')}</p><div class="pv">${ds.map((x,i)=>`<div style="--c:${cl[i]};color:${cl[i]==='#ffc21a'?'#1d2b64':'#fff'}"><small>${t(nm[i])}</small><b>${x}</b></div>`).join('')}</div>`}}},
+  clock(){
+    const fmt=(h,m)=>`${h}:${String(m).padStart(2,'0')}`,hm=x=>((x%12)+11)%12+1;
+    const h=R(1,12),m=pick(S.grade===2?[0,15,30,45]:Array.from({length:12},(_,i)=>i*5)),a=fmt(h,m);
+    const c=shuf([fmt(m/5||12,(h%12)*5),fmt(hm(h+1),m),fmt(hm(h-1),m),fmt(h,(m+30)%60),fmt(h,(m+15)%60),fmt(h,(m+45)%60),fmt(hm(h+1),(m+30)%60)]);
+    return {kind:'choice',ans:a,opts:fill4(a,c,()=>fmt(R(1,12),pick([0,15,30,45]))),optHtml:x=>x,expr:()=>'',prompt:()=>t('clockQ'),vis:()=>clockSVG(h,m,false),
+      hint:f=>`<p>${t('hClock')}</p>${clockSVG(h,m,true)}${f?`<p class="chk">${a}</p>`:''}`}},
+  frac(){
+    const n=pick(S.grade===2?[2,3,4]:[2,3,4,5,6,8]),k=R(1,n-1),a=`${k}/${n}`,shape=Math.random()<.5;
+    const c=shuf([`${n-k}/${n}`,`${k}/${n+1}`,`${Math.min(k+1,n)}/${n}`,`${k}/${Math.max(n-1,2)}`,`${n}/${k}`,`${Math.max(k-1,1)}/${n}`]);
+    return {kind:'choice',ans:a,opts:fill4(a,c,()=>`${R(1,8)}/${R(2,9)}`),optHtml:fracHtml,expr:()=>'',prompt:()=>t('fracQ'),vis:()=>shape?pie(n,k):bar(n,k),
+      hint:f=>`<p>${f?t('hFracF',{n,k}):t('hFrac')}</p>`}},
+  word(){
+    const o=pick(['add','sub','mul','div']),g2=S.grade===2;let a,b,ans;
+    if(o==='add'){a=g2?R(5,50):R(20,400);b=g2?R(3,40):R(10,300);ans=a+b}
+    else if(o==='sub'){a=g2?R(15,90):R(100,900);b=g2?R(3,a-2):R(20,a-10);ans=a-b}
+    else if(o==='mul'){a=g2?R(2,5):R(2,10);b=g2?pick([2,5,10]):R(2,10);ans=a*b}
+    else{const d=g2?pick([2,5,10]):R(2,10),q=g2?R(2,6):R(2,10);a=d*q;b=d;ans=q}
+    const ni=R(0,NAMES.length-1),n=NAMES[ni],m=NAMES[(ni+R(1,NAMES.length-1))%NAMES.length],it=R(0,5);
+    return {kind:'num',story:true,ans,prompt:()=>t('wp_'+o,{n,m,a,b,it:D().items[it]}),expr:()=>'',
+      hint:f=>`<p>${t('hWord')}</p><p class="clue">${t('c_'+o,{s:op(o)})}</p><p class="sent">${t('sentence')} ${a} ${op(o)} ${b} = <b>${f?ans:'?'}</b></p>`}}
+};
+
+const fresh=()=>({i:0,res:[],q:null,tries:0,inp:'',locked:false,st:'',helped:false,hint:false,full:false,fb:null,wrong:[],done:false});
+let G=fresh(),last='',timer=0;
+function makeQ(){let q,k,n=0;do{q=gen[S.topic]();k=q.ans+'|'+q.expr()+'|'+q.prompt();n++}while(k===last&&n<8);last=k;return q}
+function newRound(){clearTimeout(timer);G=fresh();G.q=makeQ()}
+function nextQ(){clearTimeout(timer);G.i++;if(G.i>=10){G.done=true}else{Object.assign(G,{q:makeQ(),tries:0,inp:'',locked:false,st:'',helped:false,hint:false,full:false,fb:null,wrong:[]})}renderPlay()}
+function rec(first){const s=S.stats[S.topic]||(S.stats[S.topic]={r:0,n:0});s.n=(+s.n||0)+1;if(first)s.r=(+s.r||0)+1;save()}
+
+function answer(v){
+  if(G.locked||G.done)return;
+  const q=G.q;if(q.kind==='num'&&v==='')return;
+  if(String(v)===String(q.ans)){
+    G.locked=true;G.st='ok';const first=G.tries===0&&!G.helped;
+    G.res[G.i]=first?'a':'b';S.stars++;rec(first);
+    G.fb=first?{k:'good',c:'good',r:R(0,4)}:{k:'helped',c:'good'};
+    if(G.hint)G.full=true;
+    renderPlay();$('#stars').textContent=S.stars;renderStats();
+    if(first)timer=setTimeout(nextQ,1300);
+  }else{
+    G.tries++;if(q.kind==='choice')G.wrong.push(String(v));
+    if(G.tries<2){G.fb={k:'w1',c:'bad'};G.hint=true;G.helped=true;G.inp=''}
+    else{G.locked=true;G.st='bad';G.res[G.i]='c';rec(false);G.fb={k:'w2',c:'bad'};G.hint=true;G.full=true;renderStats()}
+    renderPlay();
+  }
+}
+function press(k){
+  if(G.locked||G.done||G.q.kind!=='num')return;
+  if(k==='ok'){answer(G.inp);return}
+  if(k==='del')G.inp=G.inp.slice(0,-1);
+  else if(G.inp.length<4)G.inp=(G.inp==='0'?'':G.inp)+k;
+  const b=$('#box');if(b)b.textContent=G.inp;
+}
+
+const KEYS=['1','2','3','4','5','6','7','8','9','del','0','ok'];
+function renderPlay(){
+  const p=$('#play');
+  const dots=`<div class="dots" aria-hidden="true">${Array.from({length:10},(_,i)=>`<i class="${G.res[i]||''}${i===G.i&&!G.done?' cur':''}"></i>`).join('')}</div>`;
+  if(G.done){
+    const k=G.res.filter(x=>x==='a').length;
+    p.innerHTML=`<div class="pl"><div class="end">${STAR}<h2>${t('done')}</h2>${dots}<p class="endScore">${t('score',{k})}</p><p>${D().msgs[k>=9?2:k>=6?1:0]}</p><button id="again" class="nextb">${t('again')}</button></div></div>`;return}
+  const q=G.q,e=q.expr();
+  const big=q.kind==='num'?`<div class="big">${e?`<span>${e} =</span>`:''}<span id="box" class="box ${G.st}">${G.st==='bad'?q.ans:G.inp}</span></div>`:'';
+  const fb=`<p class="fb ${G.fb?G.fb.c:''}" role="status">${G.fb?(G.fb.k==='good'?D().good[G.fb.r]:t(G.fb.k,{a:q.ans})):''}</p>`;
+  const ans=q.kind==='num'
+    ?`<div class="pad">${KEYS.map(k=>`<button data-k="${k}" class="${k==='ok'?'okk':''}" aria-label="${k==='del'?t('del'):k==='ok'?t('check'):k}" ${G.locked?'disabled':''}>${k==='del'?'⌫':k==='ok'?t('check'):k}</button>`).join('')}</div>`
+    :`<div class="opts">${q.opts.map(o=>{const no=G.wrong.includes(o),yes=G.locked&&o===String(q.ans);return `<button data-o="${o}" class="${no?'no':''}${yes?' yes':''}" ${G.locked||no?'disabled':''}>${q.optHtml(o)}</button>`}).join('')}</div>`;
+  const next=G.locked&&G.res[G.i]!=='a'?`<button id="next" class="nextb">${t('next')} →</button>`:'';
+  p.innerHTML=`<div class="pl"><div class="qa"><div class="meta"><span>${t('qOf',{i:G.i+1})}</span>${dots}</div><p class="prompt${q.story?' story':''}">${q.prompt()}</p>${q.vis?`<div class="vis">${q.vis()}</div>`:''}${big}${fb}<button id="how" class="how" aria-expanded="${G.hint}">${G.hint?t('hide'):t('how')}</button>${G.hint?`<div class="hint">${q.hint(G.full)}</div>`:''}</div><div class="ans">${ans}${next}</div></div>`;
+}
+function renderTopics(){
+  const cols=[['#2f6bff','#fff'],['#ff5a5f','#fff'],['#ffc21a','#1d2b64']];
+  const ic={add:'+',sub:'−',mul:op('mul'),div:op('div'),place:'10',frac:'½',word:'Aa',clock:MINICLK};
+  $('#topics').innerHTML=TOP.map((k,i)=>`<button data-tp="${k}" aria-pressed="${S.topic===k}"><span class="ic" style="--c:${cols[i%3][0]};--ct:${cols[i%3][1]}">${ic[k]}</span>${D().topics[k]}</button>`).join('');
+}
+function renderTables(){
+  const el=$('#tbl');
+  if(S.topic!=='mul'&&S.topic!=='div'){el.innerHTML='';return}
+  el.innerHTML=`<span>${t('tables')}:</span>`+[0,2,3,4,5,6,7,8,9,10].map(n=>`<button data-tb="${n}" aria-pressed="${S.table===n}">${n||t('all')}</button>`).join('');
+}
+function renderStats(){
+  $('#bars').innerHTML=TOP.map(k=>{const s=S.stats[k],n=s?+s.n||0:0,r=s?+s.r||0:0,pct=n?Math.round(r/n*100):0;
+    return `<div class="bar"><span>${D().topics[k]}</span><div class="tr"><i style="width:${pct}%"></i></div><small>${n?t('ofN',{r,n}):t('notYet')}</small></div>`}).join('');
+}
+function renderAll(){
+  document.documentElement.lang=S.lang;
+  document.querySelectorAll('[data-t]').forEach(el=>{el.textContent=t(el.dataset.t)});
+  $('#tips').innerHTML=D().tips.map(x=>`<li>${x}</li>`).join('');
+  document.querySelectorAll('#gradeSeg button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.g===S.grade));
+  document.querySelectorAll('#langSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===S.lang));
+  $('#stars').textContent=S.stars;
+  renderTopics();renderTables();renderPlay();renderStats();
+}
+
+$('#play').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.k)press(b.dataset.k);
+  else if(b.dataset.o!=null)answer(b.dataset.o);
+  else if(b.id==='how'){G.hint=!G.hint;if(G.hint&&!G.locked)G.helped=true;renderPlay()}
+  else if(b.id==='next')nextQ();
+  else if(b.id==='again'){newRound();renderPlay()}
+});
+$('#topics').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.topic=b.dataset.tp;save();renderTopics();renderTables();newRound();renderPlay()});
+$('#tbl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.table=+b.dataset.tb;save();renderTables();newRound();renderPlay()});
+$('#gradeSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.grade=+b.dataset.g;save();newRound();renderAll()});
+$('#langSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.lang=b.dataset.l;save();renderAll()});
+let armed=false,armT=0;
+$('#reset').addEventListener('click',()=>{
+  const b=$('#reset');
+  if(!armed){armed=true;b.textContent=t('resetSure');armT=setTimeout(()=>{armed=false;b.textContent=t('reset')},4000)}
+  else{clearTimeout(armT);armed=false;S.stats={};S.stars=0;save();b.textContent=t('reset');renderStats();$('#stars').textContent=0}
+});
+document.addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  if(e.key==='Enter'&&e.target.tagName==='BUTTON')return;
+  if(G.done){if(e.key==='Enter'){newRound();renderPlay()}return}
+  if(G.locked){if(e.key==='Enter'){e.preventDefault();nextQ()}return}
+  if(G.q.kind==='num'){
+    if(/^[0-9]$/.test(e.key))press(e.key);
+    else if(e.key==='Backspace'){e.preventDefault();press('del')}
+    else if(e.key==='Enter'){e.preventDefault();press('ok')}
+  }else if(/^[1-4]$/.test(e.key)){const o=G.q.opts[+e.key-1];if(o!=null&&!G.wrong.includes(o))answer(o)}
+});
+
+window.claude?.hot?.snapshot?.(()=>({topic:S.topic,grade:S.grade,lang:S.lang,table:S.table}));
+const start=d=>{if(d&&typeof d==='object'&&d.topic){Object.assign(S,d);fix()}newRound();renderAll()};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>

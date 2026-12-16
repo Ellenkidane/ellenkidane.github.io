@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mattekort</title>
+<meta name="claude:search" content="Swedish math flashcards for second and third grade. Pick a deck such as words in math, plus and minus, times and division, place value, the clock, fractions or shapes and measures, tap a card to flip it from the question and picture to the answer and explanation, and mark the cards you know. Bright yellow and blue cards with drawn blocks, dot arrays, clocks and fraction pies.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111735);--ink:light-dark(#1d2b64,#eef1ff);--soft:light-dark(#56628f,#aeb7e0);--sun:light-dark(#ffd23f,#26306a);--sunInk:light-dark(#1d2b64,#ffd95c);--card:light-dark(#eef2ff,#1b2350);--line:light-dark(#cfd7f6,#3a4888);--blue:light-dark(#2f6bff,#7aa0ff);--coral:light-dark(#ff5a5f,#ff8286);--gold:#ffc21a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:600 17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;--u:9px;--d:18px}
+h1,h2,.q,.ans,.nav button,.ex{font-family:Fredoka,Nunito,system-ui,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,.card:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.band{padding:clamp(18px,3.5vw,40px) max(5vw,16px)}
+.wrap{max-width:900px;margin:0 auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hd{background:var(--sun);color:var(--sunInk);padding-bottom:16px}
+h1{font-size:clamp(34px,6vw,52px);line-height:1.05;margin:0;font-weight:700}
+.intro{margin:8px 0 14px;max-width:60ch}
+.decks{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px}
+.decks button{flex:none;border:0;background:var(--bg);color:var(--ink);border-radius:999px;padding:0 18px;min-height:46px;font-weight:800;box-shadow:0 3px 0 light-dark(rgba(29,43,100,.25),rgba(0,0,0,.45))}
+.decks button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+</style>
+<header class="band hd"><div class="wrap">
+  <h1>Mattekort</h1>
+  <p class="intro">Vändkort för åk 2–3. Läs frågan, tänk själv och tryck på kortet för att se svaret.</p>
+  <nav class="decks" id="decks" aria-label="Kortlekar"></nav>
+</div></header>
+
+<style>
+.stat{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-weight:800;color:var(--soft);margin-bottom:8px}
+.track{height:10px;border-radius:99px;background:var(--card);overflow:hidden;margin-bottom:18px}
+.track i{display:block;height:100%;background:var(--gold);border-radius:99px;transition:width .3s}
+.scene{perspective:1400px;max-width:620px;margin:0 auto}
+.card{display:grid;position:relative;transform-style:preserve-3d;-webkit-transform-style:preserve-3d;transition:transform .5s;cursor:pointer;border-radius:26px}
+.card.flip{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:26px;padding:22px 22px 18px;min-height:430px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px}
+.front{background:var(--card);border:3px solid var(--line)}
+.back{background:var(--blue);color:#fff;transform:rotateY(180deg)}
+.tag{align-self:flex-start;font-size:14px;font-weight:800;padding:3px 12px;border-radius:999px;background:var(--bg);color:var(--soft)}
+.back .tag{background:rgba(255,255,255,.2);color:#fff}
+.q{font-size:clamp(23px,4.6vw,30px);line-height:1.2;font-weight:600;margin:0;max-width:20ch}
+.art{flex:1;display:grid;place-items:center;width:100%}
+.tap{font-size:14px;font-weight:800;color:var(--soft)}
+.back .tap{color:rgba(255,255,255,.8)}
+.ans{font-size:clamp(34px,7vw,48px);line-height:1.1;font-weight:600;margin:6px 0 0}
+.exp{font-size:18px;max-width:34ch;margin:0}
+.ex{font-size:clamp(34px,7vw,46px);font-weight:600;letter-spacing:.02em}
+.ex mark{background:var(--gold);color:#1d2b64;border-radius:10px;padding:0 .15em}
+.back .ex mark{background:#fff;color:var(--blue)}
+.dg,.pr{display:grid;gap:6px;justify-content:center}
+.dg i,.pr i,.gp i,.tf i{width:var(--d);height:var(--d);border-radius:50%;background:var(--blue);display:block}
+.back .dg i,.back .pr i,.back .gp i,.back .tf i{background:#fff}
+.dg i.k,.pr i.k{background:var(--coral)}
+.back .dg i.k,.back .pr i.k{background:var(--gold)}
+.pr{grid-template-rows:repeat(2,var(--d));grid-auto-flow:column}
+.gps{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.gp{border:3px dashed var(--line);border-radius:16px;padding:10px;display:grid;grid-template-columns:repeat(4,var(--d));gap:5px}
+.back .gp{border-color:rgba(255,255,255,.5)}
+.tf{display:grid;grid-template-columns:repeat(5,44px);gap:0;border:3px solid var(--ink);border-radius:8px;overflow:hidden}
+.back .tf{border-color:#fff}
+.tf span{height:44px;display:grid;place-items:center;border:1.5px solid var(--line)}
+.tf i{width:28px;height:28px}
+.blk{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:center}
+.gh{display:flex;flex-wrap:wrap;gap:5px}.gt{display:flex;gap:3px}
+.go{display:grid;grid-template-columns:repeat(5,var(--u));gap:3px}
+i.h,i.t,i.o{display:block;flex:none}
+i.h{width:calc(var(--u)*10);height:calc(var(--u)*10);background-color:#2f6bff;background-image:linear-gradient(rgba(255,255,255,.35) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.35) 1px,transparent 1px);background-size:var(--u) var(--u);box-shadow:inset 0 0 0 2px #163a9e;border-radius:3px}
+i.t{width:var(--u);height:calc(var(--u)*10);background-color:#ff5a5f;background-image:linear-gradient(rgba(255,255,255,.5) 1px,transparent 1px);background-size:var(--u) var(--u);box-shadow:inset 0 0 0 1.5px #b3262b;border-radius:2px}
+i.o{width:var(--u);height:var(--u);background:#ffc21a;box-shadow:inset 0 0 0 1.5px #a87800;border-radius:2px}
+.eq{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;justify-content:center;font:600 26px Fredoka,sans-serif}
+.pv{display:flex;gap:8px;justify-content:center}
+.pv div{width:88px;border-radius:14px;padding:8px;background:var(--c);color:var(--ct)}
+.pv small{display:block;font-weight:800;font-size:13px}
+.pv b{font:600 40px Fredoka,sans-serif}
+.svg{width:min(300px,78vw);height:auto;display:block}
+.svg.s{width:min(200px,52vw)}
+.two{display:flex;gap:18px;justify-content:center;align-items:center;flex-wrap:wrap;font:600 22px Fredoka,sans-serif}
+.two .svg{width:min(130px,34vw)}
+.nav{display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:10px;max-width:620px;margin:18px auto 0}
+.nav button{min-height:60px;border:0;border-radius:18px;background:var(--card);font-size:20px;font-weight:600;box-shadow:0 4px 0 var(--line)}
+.nav .ok{background:var(--gold);color:#1d2b64;box-shadow:0 4px 0 #b08600}
+.nav .ok[aria-pressed=true]{background:var(--blue);color:#fff;box-shadow:0 4px 0 light-dark(#1b47b8,#3a5fc0)}
+.nav button:active{transform:translateY(3px);box-shadow:none}
+.more{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:18px auto 0;max-width:620px}
+.more button{min-height:44px;border:2px solid var(--line);background:none;border-radius:999px;padding:0 18px;font-weight:800}
+.more button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.done{max-width:620px;margin:0 auto;text-align:center;background:var(--card);border-radius:26px;padding:40px 22px}
+.done h2{font-size:clamp(28px,5vw,40px);line-height:1.05;margin:10px 0 8px}
+.done svg{width:90px;height:90px}
+.foot{text-align:center;margin-top:28px}
+.foot a{color:var(--blue);font-weight:800}
+</style>
+<main class="band"><div class="wrap">
+  <div class="stat"><span id="pos">Kort 1 av 8</span><span id="know">Du kan 0 av 8</span></div>
+  <div class="track"><i id="bar" style="width:0"></i></div>
+  <div id="stage"></div>
+  <div class="nav" id="nav">
+    <button id="prev" aria-label="Förra kortet">← Förra</button>
+    <button id="ok" class="ok" aria-pressed="false">✓ Jag kan</button>
+    <button id="next" aria-label="Nästa kort">Nästa →</button>
+  </div>
+  <div class="more">
+    <button id="shuf">Blanda</button>
+    <button id="hide" aria-pressed="false">Dölj de jag kan</button>
+    <button id="reset">Nollställ</button>
+  </div>
+  <p class="foot"><a href="./">Till Matteträning →</a></p>
+</div></main>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const DECKS=[['alla','Alla'],['ord','Ord i matte'],['plus','Plus & minus'],['ggr','Gånger & delat'],['tal','Talens värde'],['klocka','Klockan'],['brak','Bråk'],['form','Former & mått']];
+const NAME=Object.fromEntries(DECKS);
+
+/* ---------- pictures ---------- */
+const ex=s=>`<div class="ex">${s}</div>`;
+const hi=s=>`<mark>${s}</mark>`;
+const dots=(r,c)=>`<div class="dg" style="grid-template-columns:repeat(${c},var(--d))">${Array.from({length:r*c},(_,i)=>`<i class="${Math.floor(i/c)%2?'k':''}"></i>`).join('')}</div>`;
+const pairs=n=>`<div class="pr">${Array.from({length:n},(_,i)=>`<i class="${n%2&&i===n-1?'k':''}"></i>`).join('')}</div>`;
+const groups=a=>`<div class="gps">${a.map(k=>`<div class="gp">${'<i></i>'.repeat(k)}</div>`).join('')}</div>`;
+const ten=f=>`<div class="tf">${Array.from({length:10},(_,i)=>`<span>${i<f?'<i></i>':''}</span>`).join('')}</div>`;
+const rep=(s,k)=>s.repeat(k);
+function blocks(n){const h=Math.floor(n/100),t=Math.floor(n/10)%10,o=n%10;
+  return `<div class="blk">${h?`<div class="gh">${rep('<i class="h"></i>',h)}</div>`:''}${t?`<div class="gt">${rep('<i class="t"></i>',t)}</div>`:''}${o?`<div class="go">${rep('<i class="o"></i>',o)}</div>`:''}</div>`}
+function place(ds){const c=[['#2f6bff','#fff'],['#ff5a5f','#fff'],['#ffc21a','#1d2b64']],nm=['Hundratal','Tiotal','Ental'];
+  return `<div class="pv">${ds.map((d,i)=>`<div style="--c:${c[i][0]};--ct:${c[i][1]}"><small>${nm[i]}</small><b>${d}</b></div>`).join('')}</div>`}
+const T=(x,y,s,txt,fill='#1d2b64',w=600)=>`<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" font-family="Fredoka,sans-serif" font-size="${s}" font-weight="${w}" fill="${fill}">${txt}</text>`;
+function numline(min,max,stops){
+  const W=320,x=v=>18+(v-min)*(W-36)/(max-min);let s=`<svg class="svg" viewBox="0 0 ${W} 112" role="img" aria-label="tallinje"><rect x="0" y="0" width="${W}" height="112" rx="14" fill="#fff"/><line x1="8" y1="76" x2="${W-8}" y2="76" stroke="#1d2b64" stroke-width="3"/>`;
+  for(let v=min;v<=max;v++){const X=x(v).toFixed(1);s+=`<line x1="${X}" y1="69" x2="${X}" y2="83" stroke="#1d2b64" stroke-width="${v%10?2:4}"/>`+T(X,99,13,v)}
+  for(let i=1;i<stops.length;i++){const a=x(stops[i-1]),b=x(stops[i]),m=(a+b)/2,d=stops[i]-stops[i-1],h=Math.min(44,10+Math.abs(b-a)*.35);
+    s+=`<path d="M${a.toFixed(1)} 68 Q${m.toFixed(1)} ${(68-2*h).toFixed(1)} ${b.toFixed(1)} 68" fill="none" stroke="${i%2?'#2f6bff':'#ff5a5f'}" stroke-width="3.5" stroke-linecap="round"/>`+T(m.toFixed(1),Math.max(12,68-h-10).toFixed(1),15,(d>0?'+':'−')+Math.abs(d),i%2?'#2f6bff':'#ff5a5f',700)}
+  stops.forEach(v=>s+=`<circle cx="${x(v).toFixed(1)}" cy="76" r="6" fill="#ff5a5f" stroke="#fff" stroke-width="2"/>`);
+  return s+'</svg>'}
+function clock(h,m){
+  const P=(r,deg)=>[110+r*Math.sin(deg*Math.PI/180),110-r*Math.cos(deg*Math.PI/180)].map(v=>v.toFixed(1));
+  let s=`<svg class="svg s" viewBox="0 0 220 220" role="img" aria-label="klocka"><circle cx="110" cy="110" r="104" fill="#fff" stroke="#1d2b64" stroke-width="7"/>`;
+  for(let i=0;i<60;i++){const[a,b]=P(i%5?93:86,i*6),[c,d]=P(98,i*6);s+=`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="#1d2b64" stroke-width="${i%5?2:4}"/>`}
+  for(let i=1;i<=12;i++){const[x,y]=P(70,i*30);s+=T(x,y,25,i)}
+  const[hx,hy]=P(52,((h%12)+m/60)*30),[mx,my]=P(84,m*6);
+  return s+`<line x1="110" y1="110" x2="${hx}" y2="${hy}" stroke="#ff5a5f" stroke-width="11" stroke-linecap="round"/><line x1="110" y1="110" x2="${mx}" y2="${my}" stroke="#2f6bff" stroke-width="6" stroke-linecap="round"/><circle cx="110" cy="110" r="8" fill="#1d2b64"/></svg>`}
+function pie(n,k){let s='<svg class="svg s" viewBox="0 0 200 200" role="img" aria-label="cirkel i delar">';
+  for(let i=0;i<n;i++){const a0=i/n*2*Math.PI,a1=(i+1)/n*2*Math.PI;
+    s+=`<path d="M100 100L${(100+90*Math.sin(a0)).toFixed(2)} ${(100-90*Math.cos(a0)).toFixed(2)}A90 90 0 ${a1-a0>Math.PI?1:0} 1 ${(100+90*Math.sin(a1)).toFixed(2)} ${(100-90*Math.cos(a1)).toFixed(2)}Z" fill="${i<k?'#ff5a5f':'#fff'}" stroke="#1d2b64" stroke-width="4" stroke-linejoin="round"/>`}
+  return s+'</svg>'}
+function bar(n,k){const w=300/n;let s='<svg class="svg" viewBox="0 0 320 90" role="img" aria-label="stav i delar">';
+  for(let i=0;i<n;i++)s+=`<rect x="${(10+i*w).toFixed(2)}" y="10" width="${w.toFixed(2)}" height="70" fill="${i<k?'#ff5a5f':'#fff'}" stroke="#1d2b64" stroke-width="4"/>`;
+  return s+'</svg>'}
+const SH='stroke="#1d2b64" stroke-width="5" stroke-linejoin="round"';
+const shape={
+  tri:`<svg class="svg s" viewBox="0 0 200 170" role="img" aria-label="triangel"><polygon points="100,14 186,154 14,154" fill="#2f6bff" ${SH}/></svg>`,
+  sq:`<svg class="svg s" viewBox="0 0 200 170" role="img" aria-label="kvadrat"><rect x="35" y="15" width="130" height="130" fill="#ff5a5f" ${SH}/></svg>`,
+  rect:`<svg class="svg" viewBox="0 0 260 170" role="img" aria-label="rektangel"><rect x="15" y="35" width="230" height="110" fill="#ffc21a" ${SH}/></svg>`,
+  circ:`<svg class="svg s" viewBox="0 0 200 170" role="img" aria-label="cirkel"><circle cx="100" cy="85" r="72" fill="#2f6bff" ${SH}/></svg>`,
+  sq3:`<svg class="svg s" viewBox="0 0 220 200" role="img" aria-label="kvadrat med sidan 3 cm"><rect x="55" y="35" width="120" height="120" fill="#ff5a5f" ${SH}/>${T(115,18,17,'3 cm','currentColor')}${T(115,178,17,'3 cm','currentColor')}${T(26,95,17,'3 cm','currentColor')}${T(198,95,17,'3 cm','currentColor')}</svg>`,
+  ruler:(()=>{let s='<svg class="svg" viewBox="0 0 320 110" role="img" aria-label="linjal 1 meter"><rect x="8" y="20" width="304" height="56" rx="6" fill="#ffc21a" stroke="#1d2b64" stroke-width="3"/>';
+    for(let i=0;i<=100;i+=5){const x=18+i*2.84;s+=`<line x1="${x.toFixed(1)}" y1="20" x2="${x.toFixed(1)}" y2="${i%10?32:42}" stroke="#1d2b64" stroke-width="${i%50?1.5:3}"/>`;if(i%20===0)s+=T(x.toFixed(1),58,13,i)}
+    return s+T(160,96,16,'cm','currentColor')+'</svg>'})(),
+  milk:`<svg class="svg" viewBox="0 0 320 170" role="img" aria-label="liter och deciliter"><path d="M30 40 L55 14 L95 14 L120 40 L120 158 L30 158 Z" fill="#fff" stroke="#1d2b64" stroke-width="4" stroke-linejoin="round"/><rect x="30" y="70" width="90" height="50" fill="#2f6bff"/>${T(75,95,22,'1 l','#fff',700)}${Array.from({length:10},(_,i)=>`<rect x="${150+(i%5)*32}" y="${48+Math.floor(i/5)*56}" width="22" height="40" rx="4" fill="#ff5a5f" stroke="#1d2b64" stroke-width="2.5"/>`).join('')}${T(230,160,15,'10 dl','currentColor')}</svg>`,
+  kg:`<svg class="svg s" viewBox="0 0 200 170" role="img" aria-label="vikt 1 kilogram"><path d="M80 40 a20 18 0 1 1 40 0" fill="none" stroke="#1d2b64" stroke-width="6"/><path d="M60 42 L140 42 L172 150 L28 150 Z" fill="#1d2b64" stroke="#1d2b64" stroke-width="4" stroke-linejoin="round"/>${T(100,102,30,'1 kg','#ffc21a',700)}</svg>`
+};
+const two=(a,b,mid='')=>`<div class="two">${a}${mid}${b}</div>`;
+
+/* ---------- cards: [deck, question, picture, answer, explanation] ---------- */
+const CARDS=[
+['ord','Vad heter svaret i en plusuträkning?',ex(`4 + 3 = ${hi(7)}`),'Summa','Summan av 4 och 3 är 7.'],
+['ord','Vad heter svaret i en minusuträkning?',ex(`9 − 4 = ${hi(5)}`),'Differens','Differensen mellan 9 och 4 är 5.'],
+['ord','Vad heter svaret i en gångeruträkning?',dots(3,4),'Produkt','3 · 4 = 12. Produkten är 12.'],
+['ord','Vad heter svaret i en divisionsuträkning?',groups([4,4,4]),'Kvot','12 / 3 = 4. Kvoten är 4.'],
+['ord','Vad är ett jämnt tal?',pairs(6),'0, 2, 4, 6, 8 …','Alla prickar får en kompis i par. Jämna tal slutar på 0, 2, 4, 6 eller 8.'],
+['ord','Vad är ett udda tal?',pairs(7),'1, 3, 5, 7, 9 …','En prick blir ensam kvar. Udda tal slutar på 1, 3, 5, 7 eller 9.'],
+['ord','Vad är dubbelt så mycket som 8?',groups([8,8]),'16','Dubbelt betyder två gånger: 8 + 8 = 16.'],
+['ord','Vad är hälften av 10?',groups([5,5]),'5','Hälften betyder dela i två lika delar: 10 / 2 = 5.'],
+
+['plus','Vilka tal är 10-kompisar?',ten(7),'1+9, 2+8, 3+7, 4+6, 5+5','Två tal som tillsammans blir 10.'],
+['plus','7 + ? = 10',ten(7),'3','Räkna de tomma rutorna. 3 fattas till 10.'],
+['plus','8 + 5 = ?  Tips: hoppa via 10',numline(6,15,[8,10,13]),'13','8 + 2 = 10, sedan 10 + 3 = 13.'],
+['plus','13 − 5 = ?  Tips: hoppa via 10',numline(6,15,[13,10,8]),'8','13 − 3 = 10, sedan 10 − 2 = 8.'],
+['plus','Hur kan du kontrollera att 15 − 6 = 9?',ex('15 − 6 = 9'),'9 + 6 = 15','Räkna baklänges med plus. Blir det 15 är svaret rätt.'],
+['plus','34 + 25 = ?',`<div class="eq">${blocks(34)}+${blocks(25)}</div>`,'59','Tiotal: 30 + 20 = 50. Ental: 4 + 5 = 9. 50 + 9 = 59.'],
+['plus','Spelar ordningen roll i plus? 3 + 9 eller 9 + 3',two(dots(1,3),dots(1,9),'<span>+</span>'),'Nej, båda blir 12','Börja gärna med det största talet: 9 + 3 går snabbare.'],
+['plus','Spelar ordningen roll i minus? 9 − 3 eller 3 − 9',ex('9 − 3 = 6'),'Ja!','I minus tar man bort från det första talet. 3 − 9 blir något helt annat, ett tal under noll.'],
+
+['ggr','Vad betyder 3 · 4?',dots(3,4),'4 + 4 + 4 = 12','3 grupper med 4 i varje.'],
+['ggr','Hur räknar du 2:ans tabell snabbt?',dots(2,6),'Dubbla talet','2 · 6 = 6 + 6 = 12.'],
+['ggr','Vad är speciellt med 5:ans tabell?',ex(`5, 1${hi(0)}, 1${hi(5)}, 2${hi(0)}, 2${hi(5)}`),'Slutar på 0 eller 5','5, 10, 15, 20, 25, 30 … Varannan slutar på 5, varannan på 0.'],
+['ggr','Vad är speciellt med 10:ans tabell?',ex(`10 · 7 = 7${hi(0)}`),'Lägg till en nolla','10 · 7 = 70 och 10 · 4 = 40.'],
+['ggr','Spelar ordningen roll i gånger? 3 · 5 eller 5 · 3',two(dots(3,5),dots(5,3)),'Nej, båda blir 15','Vrid rutnätet ett kvarts varv, så är det lika många prickar.'],
+['ggr','Vad betyder 12 / 3?',groups([4,4,4]),'4','Dela 12 lika i 3 grupper. Det blir 4 i varje grupp.'],
+['ggr','20 / 5 = ?  Tips: använd gånger',ex('5 · ? = 20'),'4','5 · 4 = 20, alltså är 20 / 5 = 4.'],
+['ggr','Vad blir 0 · 7 och 1 · 7?',ex('0 · 7 &nbsp; 1 · 7'),'0 och 7','0 grupper ger ingenting. 1 grupp med 7 är 7.'],
+
+['tal','Vilket tal visar klossarna?',blocks(243),'243','2 hundratal, 4 tiotal och 3 ental.'],
+['tal','Hur många ental är ett tiotal?',`<div class="eq"><i class="t"></i>=<div class="go">${rep('<i class="o"></i>',10)}</div></div>`,'10','10 ental = 1 tiotal.'],
+['tal','Hur många tiotal är ett hundratal?',`<div class="eq"><i class="h"></i>=<div class="gt">${rep('<i class="t"></i>',10)}</div></div>`,'10','10 tiotal = 1 hundratal = 100.'],
+['tal','Vilket värde har siffran 5 i talet 352?',place([3,5,2]),'50','Femman står på tiotalsplatsen: 5 tiotal = 50.'],
+['tal','Skriv som ett tal: 400 + 60 + 8',place(['4','6','8']),'468','4 hundratal, 6 tiotal och 8 ental.'],
+['tal','Vilket är störst: 307 eller 370?',two(place([3,0,7]),place([3,7,0])),'370','Hundratalen är lika (3). Titta på tiotalen: 7 är mer än 0.'],
+['tal','Avrunda 47 till närmaste tiotal',numline(40,50,[47]),'50','47 ligger närmare 50 än 40.'],
+['tal','Vilket tal kommer efter 199?',ex(`199 + 1 = ${hi('?')}`),'200','9 ental + 1 blir ett nytt tiotal. 9 tiotal + 1 blir ett nytt hundratal.'],
+
+['klocka','Vad är klockan?',clock(3,0),'Tre (3:00)','Långa visaren pekar på 12. Korta visaren pekar på 3.'],
+['klocka','Vad är klockan?',clock(6,30),'Halv sju (6:30)','På svenska säger vi halv sju när det är en halvtimme kvar till sju.'],
+['klocka','Vad är klockan?',clock(2,15),'Kvart över två (2:15)','Långa visaren på 3 betyder 15 minuter över.'],
+['klocka','Vad är klockan?',clock(4,45),'Kvart i fem (4:45)','Långa visaren på 9: det är 15 minuter kvar till fem.'],
+['klocka','Vad är klockan?',clock(8,10),'Tio över åtta (8:10)','Långa visaren på 2: 2 · 5 = 10 minuter över.'],
+['klocka','Vad är klockan?',clock(11,55),'Fem i tolv (11:55)','Långa visaren på 11: det är 5 minuter kvar till tolv.'],
+['klocka','Vad är klockan?',clock(7,25),'Fem i halv åtta (7:25)','Det är 5 minuter kvar till halv åtta.'],
+['klocka','Hur många minuter är en timme?',clock(12,0),'60 minuter','En halvtimme är 30 minuter. En kvart är 15 minuter.'],
+['klocka','Hur många timmar är ett dygn?',ex('1 dygn = ? h'),'24 timmar','Ett dygn är en dag och en natt.'],
+
+['brak','Hur stor del är färgad?',pie(2,1),'En halv (1/2)','Det hela är delat i 2 lika delar och 1 är färgad.'],
+['brak','Hur stor del är färgad?',pie(4,1),'En fjärdedel (1/4)','Det hela är delat i 4 lika delar och 1 är färgad.'],
+['brak','Hur stor del är färgad?',pie(3,1),'En tredjedel (1/3)','Det hela är delat i 3 lika delar och 1 är färgad.'],
+['brak','Hur stor del är färgad?',bar(4,3),'Tre fjärdedelar (3/4)','4 lika delar och 3 är färgade.'],
+['brak','Vilket är störst: 1/2 eller 1/4?',two(pie(2,1),pie(4,1)),'1/2','Ju fler delar man delar i, desto mindre blir varje bit.'],
+['brak','Hur många fjärdedelar är en hel?',pie(4,4),'4 fjärdedelar','4/4 = 1 hel.'],
+['brak','Vad är hälften av 8 äpplen?',groups([4,4]),'4 äpplen','8 / 2 = 4.'],
+['brak','Vad betyder talen i 2/3?',pie(3,2),'2 av 3 delar','Nedre talet: hur många lika delar. Övre talet: hur många delar man tar.'],
+
+['form','Vad heter formen?',shape.tri,'Triangel','3 sidor och 3 hörn.'],
+['form','Vad heter formen?',shape.sq,'Kvadrat','4 lika långa sidor och 4 räta hörn.'],
+['form','Vad heter formen?',shape.rect,'Rektangel','4 sidor och 4 räta hörn. Motsatta sidor är lika långa.'],
+['form','Vad heter formen?',shape.circ,'Cirkel','Rund, utan hörn.'],
+['form','Hur många centimeter är en meter?',shape.ruler,'100 cm','100 cm = 1 m.'],
+['form','Hur många deciliter är en liter?',shape.milk,'10 dl','10 dl = 1 liter.'],
+['form','Hur många gram är ett kilogram?',shape.kg,'1000 g','1000 g = 1 kg.'],
+['form','Hur lång är omkretsen?',shape.sq3,'12 cm','Omkrets är längden runt om: 3 + 3 + 3 + 3 = 12.']
+].map((c,i)=>({id:i,d:c[0],q:c[1],p:c[2],a:c[3],e:c[4]}));
+
+/* ---------- state ---------- */
+const KEY='mattekort.v1';
+let S={deck:'alla',known:[],hide:false};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s==='object')S={...S,...s}}catch(e){}
+if(!NAME[S.deck])S.deck='alla';if(!Array.isArray(S.known))S.known=[];
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let order=[],pos=0,flipped=false;
+
+function build(keepId){
+  const all=CARDS.filter(c=>S.deck==='alla'||c.d===S.deck);
+  order=all.filter(c=>!S.hide||!S.known.includes(c.id)).map(c=>c.id);
+  const k=keepId!=null?order.indexOf(keepId):-1;pos=k>=0?k:Math.min(pos,Math.max(0,order.length-1));
+}
+function render(){
+  $('#decks').innerHTML=DECKS.map(([k,n])=>`<button data-d="${k}" aria-pressed="${S.deck===k}">${n}</button>`).join('');
+  const all=CARDS.filter(c=>S.deck==='alla'||c.d===S.deck),kn=all.filter(c=>S.known.includes(c.id)).length;
+  $('#know').textContent=`Du kan ${kn} av ${all.length}`;
+  $('#bar').style.width=(all.length?kn/all.length*100:0)+'%';
+  $('#hide').setAttribute('aria-pressed',S.hide);
+  const st=$('#stage'),nav=$('#nav');
+  if(!order.length){
+    $('#pos').textContent='Inga kort kvar';nav.style.display='none';
+    st.innerHTML=`<div class="done"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,1.8 15,8.4 22.2,9.2 16.8,14.1 18.3,21.2 12,17.6 5.7,21.2 7.2,14.1 1.8,9.2 9,8.4" fill="#ffc21a" stroke="#b07f00" stroke-width="1.2" stroke-linejoin="round"/></svg><h2>Du kan alla korten här!</h2><p>Välj en annan kortlek, eller tryck på Dölj de jag kan för att öva på dem igen.</p></div>`;return}
+  nav.style.display='';
+  const c=CARDS[order[pos]];
+  $('#pos').textContent=`Kort ${pos+1} av ${order.length}`;
+  $('#ok').setAttribute('aria-pressed',S.known.includes(c.id));
+  $('#ok').textContent=S.known.includes(c.id)?'✓ Kan!':'✓ Jag kan';
+  st.innerHTML=`<div class="scene"><div class="card${flipped?' flip':''}" id="card" role="button" tabindex="0" aria-label="${flipped?'Visa frågan':'Vänd kortet och se svaret'}">
+    <div class="face front" aria-hidden="${flipped}"><span class="tag">${NAME[c.d]}</span><p class="q">${c.q}</p><div class="art">${c.p}</div><span class="tap">Tryck för att vända</span></div>
+    <div class="face back" aria-hidden="${!flipped}"><span class="tag">${NAME[c.d]}</span><p class="ans">${c.a}</p><p class="exp">${c.e}</p><div class="art">${c.p}</div><span class="tap">Tryck för att se frågan</span></div>
+  </div></div>`;
+}
+const flip=()=>{const el=$('#card');if(!el)return;flipped=!flipped;el.classList.toggle('flip',flipped);el.setAttribute('aria-label',flipped?'Visa frågan':'Vänd kortet och se svaret');el.querySelector('.front').setAttribute('aria-hidden',flipped);el.querySelector('.back').setAttribute('aria-hidden',!flipped)};
+const go=d=>{if(!order.length)return;pos=(pos+d+order.length)%order.length;flipped=false;render()};
+
+$('#stage').addEventListener('click',e=>{if(e.target.closest('#card'))flip()});
+$('#stage').addEventListener('keydown',e=>{if(e.target.id==='card'&&(e.key==='Enter'||e.key===' ')){e.preventDefault();flip()}});
+$('#prev').addEventListener('click',()=>go(-1));
+$('#next').addEventListener('click',()=>go(1));
+$('#ok').addEventListener('click',()=>{
+  const id=order[pos];if(id==null)return;
+  if(S.known.includes(id)){S.known=S.known.filter(x=>x!==id);save();render();return}
+  S.known.push(id);save();flipped=false;
+  if(S.hide){build();if(pos>=order.length)pos=0}else pos=(pos+1)%order.length;
+  render();
+});
+$('#shuf').addEventListener('click',()=>{for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}pos=0;flipped=false;render()});
+$('#hide').addEventListener('click',()=>{S.hide=!S.hide;save();const id=order[pos];build(id);flipped=false;render()});
+let armed=false,armT=0;
+$('#reset').addEventListener('click',()=>{const b=$('#reset');
+  if(!armed){armed=true;b.textContent='Tryck igen för att nollställa';armT=setTimeout(()=>{armed=false;b.textContent='Nollställ'},4000);return}
+  clearTimeout(armT);armed=false;b.textContent='Nollställ';S.known=[];save();build();flipped=false;render()});
+$('#decks').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.deck=b.dataset.d;save();pos=0;build();flipped=false;render()});
+document.addEventListener('keydown',e=>{
+  if(e.target.closest&&e.target.closest('button,#card'))return;
+  if(e.key==='ArrowRight')go(1);else if(e.key==='ArrowLeft')go(-1);else if(e.key===' '){e.preventDefault();flip()}
+});
+
+build();render();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="sv"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bärskogen</title>
+<meta name="claude:search" content="Two small Swedish-language mobile games in one page. In Bärmatch the player swaps neighbouring berries to line up three or more, with levels, limited moves and glowing pieces that clear a row and column. In Ormen the player steers a snake that eats berries and grows. Illustrated summer forest with a dark green board. Also known as match-3, matcha tre, snake, ormspel.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
+<style>
+:root{--ink:#12352a;--board:#143d30;--cell:#1c4d3c;--red:#d92f3d;--cream:#fff6dc}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color-scheme:light;background:#ffd08a;color:var(--ink);font:500 16px/1.4 "Baloo 2",ui-rounded,system-ui,sans-serif;overflow-x:clip}
+button{font:700 16px/1 "Baloo 2",ui-rounded,system-ui,sans-serif;color:inherit;border:0;min-height:44px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+[hidden]{display:none!important}
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
+main{min-height:100%;max-width:520px;margin:auto;padding:12px 16px 20px;display:flex;flex-direction:column;gap:10px}
+header{display:flex;align-items:center;justify-content:space-between}
+h1{font-size:34px;line-height:1.05;margin:0;font-weight:800}
+#snd{background:#fff6dcb3;border-radius:14px;padding:0 14px}
+nav{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#fff6dc99;border-radius:18px;padding:5px}
+nav button{background:none;border-radius:14px}
+nav [aria-pressed=true]{background:var(--ink);color:var(--cream)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<svg id="sky" viewBox="0 0 400 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffd98f"/><stop offset=".6" stop-color="#ff9f7a"/></linearGradient></defs>
+<path fill="url(#g)" d="M-900-900H1300V800H-900z"/><circle cx="312" cy="190" r="62" fill="#fff0b8"/>
+<g id="trees"></g></svg>
+<main>
+<header><h1>Bärskogen</h1><button id="snd" aria-pressed="true">Ljud på</button></header>
+<nav><button id="tabM" aria-pressed="true">Bärmatch</button><button id="tabS" aria-pressed="false">Ormen</button></nav>
+<style>
+#stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+#stats div{background:var(--cream);border-radius:14px;padding:5px 4px;font-size:14px;line-height:1.2}
+#stats b{display:block;font-size:24px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+#bar{height:12px;border-radius:9px;background:#12352a40;overflow:hidden}
+#bar i{display:block;height:100%;width:0;background:var(--red);border-radius:9px;transition:width .3s}
+.house{position:relative;background:#8a4b2a;border-radius:26px;padding:10px;box-shadow:0 8px 0 #5d2e18;width:100%;margin-inline:auto}
+#wm{max-width:min(100%,max(290px,calc((100dvh - 270px)*.875)))}
+#ws{max-width:min(100%,max(270px,calc(100dvh - 370px)))}
+#grid{position:relative;aspect-ratio:7/8;border-radius:17px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;background:conic-gradient(var(--cell) 25%,var(--board) 0 50%,var(--cell) 0 75%,var(--board) 0) 0 0/calc(200%/7) 25%}
+#grid{background-size:28.5714% 25%}
+.t{position:absolute;left:0;top:0;width:14.2857%;height:12.5%;transition:transform .22s cubic-bezier(.3,.9,.4,1.1);cursor:pointer;padding:0;background:none;min-height:0}
+.t svg{display:block;width:84%;height:84%;margin:8%;transition:transform .18s,opacity .18s;pointer-events:none}
+.t.sel{z-index:2}.t.sel svg{transform:scale(1.2)}
+.t.sel::before{content:"";position:absolute;inset:4%;border:3px solid #fff;border-radius:12px}
+.t.sp::after{content:"";position:absolute;inset:3%;border-radius:50%;border:3px solid #ffe45c;box-shadow:0 0 10px #ffe45c,inset 0 0 10px #ffe45c;pointer-events:none}
+.t.pop svg{transform:scale(0);opacity:0}.t.pop::after{display:none}
+.t.hint svg{animation:h .5s 4 alternate}@keyframes h{to{transform:scale(1.16) rotate(8deg)}}
+canvas{display:block;width:100%;aspect-ratio:1;border-radius:17px;touch-action:none}
+.over{position:absolute;inset:10px;border-radius:17px;background:#0c2a20d9;color:var(--cream);display:grid;place-content:center;justify-items:center;text-align:center;gap:10px;padding:16px;z-index:5}
+.over b{font-size:32px;line-height:1.05}.over p{margin:0;max-width:28ch}
+.over button{background:var(--red);color:#fff;font-size:20px;padding:0 28px;min-height:52px;border-radius:18px;box-shadow:0 4px 0 #8f1722}
+#fm{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:18px;color:var(--cream)}
+#fm p{margin:0;font-size:15px;line-height:1.25}
+.k{background:var(--cream);color:var(--ink);border-radius:14px;padding:0 16px;flex:none}
+#pad{display:grid;grid-template-columns:repeat(3,72px);gap:7px;justify-content:center;margin-top:18px}
+#pad button{background:var(--cream);border-radius:16px;min-height:50px;display:grid;place-items:center;touch-action:none}
+#pad button:active{background:#ffe08a}#pad svg{width:24px}
+</style>
+<div id="stats"></div>
+<section id="M"><div class="house" id="wm"><div id="grid" aria-label="Spelplan med bär"></div><div class="over" id="om" hidden></div></div>
+<div id="fm"><p>Byt plats på två grannar så att tre lika hamnar i rad. Fyra i rad ger ett glödande bär.</p><button class="k" id="newM">Börja om</button></div></section>
+<section id="S" hidden><div class="house" id="ws"><canvas id="cv" aria-label="Ormens spelplan"></canvas><div class="over" id="os"></div></div>
+<div id="pad"><button class="k" id="pause">Paus</button><button data-d="0,-1" aria-label="Upp"><svg viewBox="0 0 24 24"><path d="M12 4 22 19H2z"/></svg></button><span></span>
+<button data-d="-1,0" aria-label="Vänster"><svg viewBox="0 0 24 24"><path d="M4 12 19 2v20z"/></svg></button><button data-d="0,1" aria-label="Ner"><svg viewBox="0 0 24 24"><path d="M12 20 2 5h20z"/></svg></button><button data-d="1,0" aria-label="Höger"><svg viewBox="0 0 24 24"><path d="M20 12 5 22V2z"/></svg></button></div></section>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i),wait=ms=>new Promise(r=>setTimeout(r,ms)),rnd=n=>Math.random()*n|0;
+// ---- Inställningar som är lätta att ändra ----
+const COLS=7,ROWS=8,MOVES=20,goalFor=l=>700+l*200,SNAKE_N=15,SNAKE_START=190,SNAKE_MIN=85;
+const LEAF='<path d="M20 12C20 5 26 2 33 3c0 7-6 10-13 9" fill="#7cc243"/>';
+const ART=[
+ '<circle cx="20" cy="21" r="16" fill="#5673f0"/><path d="M6 28a16 16 0 0 0 30-7 16 16 0 0 1-30 7" fill="#3a4fc4"/><path d="m20 9 3 5 6-1-2 6 4 4-6 1-1 6-4-4-5 3 0-6-6-2 5-4-2-6 6 2z" fill="#26338f"/><circle cx="11" cy="15" r="2.6" fill="#b9c7ff"/>',
+ '<path d="M12 22 20 6l9 17" fill="none" stroke="#7cc243" stroke-width="3"/>'+LEAF+'<circle cx="12" cy="27" r="10" fill="#e8323f"/><circle cx="29" cy="28" r="9" fill="#c01f30"/><circle cx="9" cy="23" r="2.6" fill="#ffb3b3"/><circle cx="26" cy="25" r="2.2" fill="#ff9d9d"/>',
+ '<path d="M8 13 4 7l10 1 6-6 6 6 10-1-4 6z" fill="#7cc243"/>'+[[12,16],[28,16],[20,15],[9,24],[31,24],[15,32],[25,32],[20,24]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="6.6" fill="${i%2?'#ff9326':'#f57c14'}"/><circle cx="${x-2}" cy="${y-2}" r="1.6" fill="#ffd9a0"/>`).join(''),
+ '<path d="M3 11C9 5 31 5 37 11c-3 9-11 9-12 25-3 3-7 3-10 0C14 20 6 20 3 11" fill="#ffd21f"/><path d="M3 11c8 5 26 5 34 0-9-4-25-4-34 0" fill="#fff0a0"/><path d="M13 18l4 17M20 18v18M27 18l-4 17" stroke="#dc9c00" stroke-width="2" fill="none"/>',
+ '<path d="M20 2C36 10 38 24 20 34 2 24 4 10 20 2" fill="#a4e04f"/><path d="M20 2C36 10 38 24 20 34z" fill="#7cc243"/><path d="M20 9v30M20 18l8-5M20 18l-8-5M20 26l8-5M20 26l-8-5" stroke="#3f7d22" stroke-width="2" fill="none"/>',
+ [0,60,120,180,240,300].map(a=>`<ellipse cx="20" cy="10" rx="6.5" ry="9" fill="${a%120?'#fff':'#e9e4ff'}" transform="rotate(${a} 20 20)"/>`).join('')+'<circle cx="20" cy="20" r="5.5" fill="#ffc52e"/>'];
+const svg=k=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="80" height="80">${ART[k]}</svg>`;
+const IMG=ART.map((_,k)=>{const i=new Image;i.src='data:image/svg+xml,'+encodeURIComponent(svg(k));return i});
+// Skogen i bakgrunden
+const fir=(x,y,h,c)=>`<path fill="${c}" d="M${x} ${y-h}l${h*.16} ${h*.34}h-${h*.06}l${h*.14} ${h*.3}h-${h*.07}l${h*.13} ${h*.36}h-${h*.6}l${h*.13}-${h*.36}h-${h*.07}l${h*.14}-${h*.3}h-${h*.06}z"/>`;
+$('trees').innerHTML=[[430,150,'#e07a62',47],[560,230,'#5f8a5b',71],[700,300,'#2c644a',97]].map(([y,h,c,s])=>{let o=`<path fill="${c}" d="M-900 ${y-6}H1300V900H-900z"/>`;for(let x=-880,i=0;x<1300;x+=s,i++)o+=fir(x,y,h*(.7+(i*37%10)/25),c);return o}).join('');
+// Sparat i webbläsaren
+let save={best:0,level:1,snake:0,snd:true};try{save={...save,...JSON.parse(localStorage.barskogen||'{}')}}catch{}
+const store=()=>{try{localStorage.barskogen=JSON.stringify(save)}catch{}};
+// Ljud
+let ac;const beep=(f,d=.12,type='triangle',v=.12)=>{if(!save.snd)return;try{ac??=new AudioContext;ac.resume();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start();o.stop(t+d)}catch{}};
+const sndUI=()=>{$('snd').textContent=save.snd?'Ljud på':'Ljud av';$('snd').setAttribute('aria-pressed',save.snd)};
+$('snd').onclick=()=>{save.snd=!save.snd;store();sndUI();beep(600)};
+let tab='M';
+const over=(el,h,p,b,fn)=>{el.innerHTML=`<b>${h}</b><p>${p}</p><button>${b}</button>`;el.hidden=false;el.querySelector('button').onclick=()=>{el.hidden=true;fn()}};
+const stats=()=>{$('stats').innerHTML=(tab=='M'?[['Nivå',save.level],['Drag kvar',moves],['Poäng av '+goalFor(save.level),score]]:[['Bär',pts],['Längd',sn.length],['Rekord',save.snake]]).map(([l,v])=>`<div><b>${v}</b>${l}</div>`).join('')};
+
+// ================= BÄRMATCH =================
+let g=[],score=0,moves=MOVES,busy=false,run=0,sel=null,hintT;
+const grid=$('grid'),at=(r,c)=>r*COLS+c;
+const runs=k=>{const out=[];const scan=(n,m,f)=>{for(let a=0;a<n;a++)for(let b=0;b<m;){let e=b+1;while(e<m&&k[f(a,e)]===k[f(a,b)])e++;if(e-b>2&&k[f(a,b)]!=null)out.push(Array.from({length:e-b},(_,i)=>f(a,b+i)));b=e}};scan(ROWS,COLS,at);scan(COLS,ROWS,(c,r)=>at(r,c));return out};
+const findMove=k=>{for(let i=0;i<k.length;i++)for(const j of[i%COLS<COLS-1?i+1:-1,i+COLS<k.length?i+COLS:-1]){if(j<0)continue;const q=[...k];[q[i],q[j]]=[q[j],q[i]];if(runs(q).length)return[i,j]}return null};
+const kinds=()=>g.map(t=>t?t.k:null);
+const fresh=()=>{let k;do{k=[];for(let i=0;i<ROWS*COLS;i++){let x;do x=rnd(6);while((i%COLS>1&&k[i-1]===x&&k[i-2]===x)||(i>=2*COLS&&k[i-COLS]===x&&k[i-2*COLS]===x));k.push(x)}}while(!findMove(k));return k};
+const put=(t,i,r)=>{t.i=i;t.el.style.transform=`translate(${i%COLS*100}%,${(r??(i/COLS|0))*100}%)`};
+const NAMES=['Blåbär','Lingon','Hjortron','Kantarell','Löv','Vitsippa'];
+const make=(k,s)=>{const el=document.createElement('button');el.className='t'+(s?' sp':'');el.innerHTML=svg(k);el.ariaLabel=NAMES[k];const t={k,s:!!s,el};el._t=t;grid.append(el);return t};
+const paint=()=>{stats();$('bar').firstChild.style.width=Math.min(100,score/goalFor(save.level)*100)+'%'};
+const bar=document.createElement('div');bar.id='bar';bar.innerHTML='<i></i>';$('M').prepend(bar);bar.style.marginBottom='10px';
+const unhint=()=>{clearTimeout(hintT);grid.querySelectorAll('.hint').forEach(e=>e.classList.remove('hint'))};
+const hint=()=>{unhint();hintT=setTimeout(()=>{if(busy||tab!='M'||!$('om').hidden)return;const m=findMove(kinds());m?.forEach(i=>g[i].el.classList.add('hint'));hintT=setTimeout(hint,2500)},7000)};
+const startM=d=>{run++;busy=false;sel=null;grid.innerHTML='';$('om').hidden=true;score=d?.score??0;moves=d?.moves??MOVES;
+ g=(d?.k??fresh()).map((k,i)=>{const t=make(k,d?.s?.[i]);put(t,i);return t});paint();hint()};
+const pick=t=>{sel?.el.classList.remove('sel');sel=t;t?.el.classList.add('sel')};
+const near=(a,b)=>Math.abs((a/COLS|0)-(b/COLS|0))+Math.abs(a%COLS-b%COLS)==1;
+const swapT=(a,b)=>{const i=a.i,j=b.i;g[i]=b;g[j]=a;put(a,j);put(b,i)};
+async function tryswap(a,b){
+ if(busy||!$('om').hidden)return;const id=run;busy=true;pick(null);unhint();swapT(a,b);beep(330,.07);await wait(210);if(id!=run)return;
+ if(!runs(kinds()).length){swapT(a,b);beep(160,.15);await wait(210);if(id==run){busy=false;hint()}return}
+ moves--;let combo=0,first=[a,b],rs;
+ while((rs=runs(kinds())).length){combo++;
+  const born=new Set,clear=new Set(rs.flat());
+  for(const r of rs)if(r.length>3){const i=r.find(i=>first.includes(g[i])&&!g[i].s)??r.find(i=>!g[i].s);if(i!=null)born.add(i)}
+  born.forEach(i=>clear.delete(i));
+  const q=[...clear];while(q.length){const i=q.pop();if(!g[i].s)continue;const add=[];for(let c=0;c<COLS;c++)add.push(at(i/COLS|0,c));for(let r=0;r<ROWS;r++)add.push(at(r,i%COLS));for(const j of add)if(!clear.has(j)&&!born.has(j)){clear.add(j);q.push(j)}}
+  born.forEach(i=>{g[i].s=true;g[i].el.classList.add('sp')});
+  score+=clear.size*10*combo;beep(380+combo*110,.2);if(born.size)beep(900,.3);
+  const dead=[...clear].map(i=>g[i]);dead.forEach(t=>t.el.classList.add('pop'));clear.forEach(i=>g[i]=null);paint();
+  await wait(190);if(id!=run)return;dead.forEach(t=>t.el.remove());
+  const neu=[];for(let c=0;c<COLS;c++){let w=ROWS-1;for(let r=ROWS-1;r>=0;r--){const t=g[at(r,c)];if(t){if(w!=r){g[at(w,c)]=t;g[at(r,c)]=null;put(t,at(w,c))}w--}}
+   for(let r=w;r>=0;r--){const t=make(rnd(6));g[at(r,c)]=t;put(t,at(r,c),r-w-1);neu.push(t)}}
+  grid.offsetWidth;neu.forEach(t=>put(t,t.i));await wait(250);if(id!=run)return;first=[]}
+ if(score>save.best){save.best=score;store()}
+ const goal=goalFor(save.level);
+ if(score>=goal){[523,659,784].forEach((f,i)=>setTimeout(beep,i*110,f,.25));const l=save.level++;store();busy=false;over($('om'),`Nivå ${l} klar!`,`Du fick ${score} poäng med ${moves} drag kvar.`,'Nästa nivå',()=>startM());return}
+ if(moves<=0){beep(200,.4);busy=false;over($('om'),'Dragen är slut',`Du fick ${score} av ${goal} poäng.`,'Försök igen',()=>startM());return}
+ if(!findMove(kinds())){const k=fresh();g.forEach((t,i)=>{t.k=k[i];t.el.innerHTML=svg(k[i]);t.el.ariaLabel=NAMES[k[i]]})}
+ busy=false;hint()}
+let down=null;
+grid.addEventListener('pointerdown',e=>{const t=e.target.closest('.t')?._t;if(!t||busy)return;down={t,x:e.clientX,y:e.clientY}});
+addEventListener('pointermove',e=>{if(!down)return;const x=e.clientX-down.x,y=e.clientY-down.y,m=grid.clientWidth/COLS*.4;if(Math.max(Math.abs(x),Math.abs(y))<m)return;
+ const{t}=down;down=null;const c=t.i%COLS+(Math.abs(x)>Math.abs(y)?Math.sign(x):0),r=(t.i/COLS|0)+(Math.abs(x)>Math.abs(y)?0:Math.sign(y));skip=true;setTimeout(()=>skip=false,350);if(c>=0&&c<COLS&&r>=0&&r<ROWS&&g[at(r,c)])tryswap(t,g[at(r,c)])});
+addEventListener('pointerup',()=>down=null);addEventListener('pointercancel',()=>down=null);
+let skip=false;
+grid.addEventListener('click',e=>{const t=e.target.closest('.t')?._t;if(!t||busy||skip)return;if(sel&&sel!=t&&near(sel.i,t.i))tryswap(sel,t);else pick(sel==t?null:t)});
+$('newM').onclick=()=>startM();
+
+// ================= ORMEN =================
+const N=SNAKE_N,cv=$('cv'),x=cv.getContext('2d');
+let sn,tail,dir,queue,berry,pts,on=false,acc=0,last=0;
+const drop=()=>{do berry={x:rnd(N),y:rnd(N),k:rnd(3)};while(sn.some(p=>p.x==berry.x&&p.y==berry.y))};
+const resetS=()=>{sn=[5,4,3,2].map(i=>({x:i,y:7}));tail={x:1,y:7};dir=[1,0];queue=[];pts=0;acc=0;drop();berry.x=10;berry.y=7};
+const speed=()=>Math.max(SNAKE_MIN,SNAKE_START-pts*4);
+const play=()=>{on=true;last=performance.now();$('os').hidden=true;$('pause').textContent='Paus';requestAnimationFrame(frame)};
+const pause=()=>{if(!on)return;on=false;$('pause').textContent='Spela';over($('os'),'Paus','Ormen vilar en stund.','Fortsätt',play)};
+const steer=(a,b)=>{const l=queue.at(-1)??dir;if(on&&queue.length<3&&(a!=l[0]||b!=l[1])&&(a!=-l[0]||b!=-l[1]))queue.push([a,b])};
+const step=()=>{dir=queue.shift()??dir;const h={x:sn[0].x+dir[0],y:sn[0].y+dir[1]},eat=h.x==berry.x&&h.y==berry.y;
+ if(h.x<0||h.y<0||h.x>=N||h.y>=N||sn.some((p,i)=>i<sn.length-(eat?0:1)&&p.x==h.x&&p.y==h.y)){on=false;acc=speed();beep(140,.45,'sawtooth',.07);const rec=pts>save.snake;if(rec){save.snake=pts;store()}stats();draw(1);over($('os'),rec?'Nytt rekord!':'Aj, det tog stopp',`Ormen åt ${pts} bär.`,'Spela igen',()=>{resetS();stats();play()});return}
+ sn.unshift(h);if(eat){tail=sn.at(-1);pts++;beep(520+pts%8*50,.12);if(sn.length<N*N)drop();stats()}else tail=sn.pop()};
+function draw(t){
+ const w=cv.clientWidth*devicePixelRatio|0;if(!w)return;if(cv.width!=w)cv.width=cv.height=w;const u=w/N;
+ for(let r=0;r<N;r++)for(let c=0;c<N;c++){x.fillStyle=(r+c)%2?'#143d30':'#1a4839';x.fillRect(c*u,r*u,u+1,u+1)}
+ const im=IMG[berry.k],s=u*1.2;if(im.complete)x.drawImage(im,(berry.x+.5)*u-s/2,(berry.y+.5)*u-s/2,s,s);
+ const L=(a,b)=>({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t}),h=L(sn[1],sn[0]),p=[h,...sn.slice(1),L(tail,sn.at(-1))];
+ const line=(c,lw,dash)=>{x.strokeStyle=c;x.lineWidth=u*lw;x.lineCap=dash?'butt':'round';x.lineJoin='round';x.setLineDash(dash||[]);x.beginPath();p.forEach((q,i)=>x[i?'lineTo':'moveTo']((q.x+.5)*u,(q.y+.5)*u));x.stroke()};
+ line('#c98a00',.84);line('#ffd21f',.68);line('#d92f3d',.26,[u*.4,u*.4]);x.setLineDash([]);
+ const cx=(h.x+.5)*u,cy=(h.y+.5)*u,[a,b]=dir,dot=(f,q,r,c)=>{x.fillStyle=c;x.beginPath();x.arc(cx+(a*f-b*q)*u,cy+(b*f+a*q)*u,r*u,0,7);x.fill()};
+ x.strokeStyle='#ff5d6c';x.lineWidth=u*.1;x.beginPath();x.moveTo(cx+a*u*.4,cy+b*u*.4);x.lineTo(cx+a*u*.78,cy+b*u*.78);x.stroke();
+ dot(0,0,.5,'#ffd21f');for(const q of[-.25,.25]){dot(.14,q,.17,'#fff');dot(.2,q,.09,'#12352a')}}
+function frame(n){if(!on)return;acc+=Math.min(n-last,200);last=n;while(on&&acc>=speed()){acc-=speed();step()}if(on){draw(acc/speed());requestAnimationFrame(frame)}}
+const KEY={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0],w:[0,-1],s:[0,1],a:[-1,0],d:[1,0]};
+addEventListener('keydown',e=>{if(tab!='S')return;const k=KEY[e.key];if(k){e.preventDefault();steer(...k)}else if(e.key=='p')on?pause():$('os').querySelector('button')?.click()});
+document.querySelectorAll('[data-d]').forEach(b=>b.onpointerdown=()=>steer(...b.dataset.d.split(',').map(Number)));
+let sw=null;cv.onpointerdown=e=>{sw=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)};cv.onpointerup=cv.onpointercancel=()=>sw=null;
+cv.onpointermove=e=>{if(!sw)return;const a=e.clientX-sw[0],b=e.clientY-sw[1];if(Math.max(Math.abs(a),Math.abs(b))<22)return;Math.abs(a)>Math.abs(b)?steer(Math.sign(a),0):steer(0,Math.sign(b));sw=[e.clientX,e.clientY]};
+$('pause').onclick=()=>on?pause():$('os').querySelector('button').click();
+document.addEventListener('visibilitychange',()=>document.hidden&&pause());
+const ro=new ResizeObserver(()=>on||draw(Math.min(1,acc/speed())));ro.observe(cv);IMG[0].onload=IMG[1].onload=IMG[2].onload=()=>on||draw(Math.min(1,acc/speed()));
+
+// ================= BYT SPEL =================
+const show=t=>{pause();tab=t;$('M').hidden=t!='M';$('S').hidden=t!='S';$('tabM').setAttribute('aria-pressed',t=='M');$('tabS').setAttribute('aria-pressed',t=='S');stats()};
+$('tabM').onclick=()=>show('M');$('tabS').onclick=()=>show('S');
+const boot=d=>{sndUI();resetS();$('pause').textContent='Spela';over($('os'),'Ormen','Ät bären och väx. Svep på planen eller använd knapparna.','Starta',play);startM(d?.k?d:null);show(d?.tab||'M')};
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>busy||g.some(t=>!t)||!$('om').hidden?{tab}:{tab,k:kinds(),s:g.map(t=>t.s),score,moves});
+hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script></body></html>

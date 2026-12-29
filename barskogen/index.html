@@ -2,13 +2,15 @@
 <html lang="sv"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Bärskogen</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#ffa07a"><meta name="apple-mobile-web-app-title" content="Bärskogen">
 <meta name="claude:search" content="Two small Swedish-language mobile games in one page. In Bärmatch the player swaps neighbouring berries to line up three or more, with levels, limited moves and glowing pieces that clear a row and column. In Ormen the player steers a snake that eats berries and grows. Illustrated summer forest with a dark green board. Also known as match-3, matcha tre, snake, ormspel.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
 <style>
 :root{--ink:#12352a;--board:#143d30;--cell:#1c4d3c;--red:#d92f3d;--cream:#fff6dc}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;color-scheme:light;background:#ffd08a;color:var(--ink);font:500 16px/1.4 "Baloo 2",ui-rounded,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;color-scheme:light;background:#2c644a;color:var(--ink);font:500 16px/1.4 "Baloo 2",ui-rounded,system-ui,sans-serif;overflow-x:clip}
 button{font:700 16px/1 "Baloo 2",ui-rounded,system-ui,sans-serif;color:inherit;border:0;min-height:44px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 :focus-visible{outline:3px solid #fff;outline-offset:2px}
 [hidden]{display:none!important}
@@ -64,6 +66,8 @@ canvas{display:block;width:100%;aspect-ratio:1;border-radius:17px;touch-action:n
 <section id="S" hidden><div class="house" id="ws"><canvas id="cv" aria-label="Ormens spelplan"></canvas><div class="over" id="os"></div></div>
 <div id="pad"><button class="k" id="pause">Paus</button><button data-d="0,-1" aria-label="Upp"><svg viewBox="0 0 24 24"><path d="M12 4 22 19H2z"/></svg></button><span></span>
 <button data-d="-1,0" aria-label="Vänster"><svg viewBox="0 0 24 24"><path d="M4 12 19 2v20z"/></svg></button><button data-d="0,1" aria-label="Ner"><svg viewBox="0 0 24 24"><path d="M12 20 2 5h20z"/></svg></button><button data-d="1,0" aria-label="Höger"><svg viewBox="0 0 24 24"><path d="M20 12 5 22V2z"/></svg></button></div></section>
+<style>#inst{margin-top:14px;background:var(--cream);border-radius:18px;padding:12px 14px;display:flex;gap:12px;align-items:center}#inst img{width:52px;border-radius:12px}#inst p{margin:0;flex:1;font-size:15px;line-height:1.3}#inst button{background:var(--red);color:#fff;border-radius:14px;padding:0 16px}</style>
+<aside id="inst" hidden><img src="icon-192.png" alt=""><p id="instT">Ha spelet som app på mobilen. Det fungerar även utan internet.</p><button id="instB">Installera</button></aside>
 </main>
 <script>
 {
@@ -183,5 +187,15 @@ const boot=d=>{sndUI();resetS();$('pause').textContent='Spela';over($('os'),'Orm
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>busy||g.some(t=>!t)||!$('om').hidden?{tab}:{tab,k:kinds(),s:g.map(t=>t.s),score,moves});
 hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+{
+// Installera som app
+const box=document.getElementById('inst'),txt=document.getElementById('instT'),btn=document.getElementById('instB');
+const app=matchMedia('(display-mode: standalone)').matches||navigator.standalone,ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+let ask;if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;if(!app)box.hidden=false});
+addEventListener('appinstalled',()=>box.hidden=true);
+if(ios&&!app)box.hidden=false;
+btn.onclick=async()=>{if(ask){ask.prompt();await ask.userChoice;ask=null;box.hidden=true}else{txt.textContent='Tryck på Dela i webbläsaren och välj ”Lägg till på hemskärmen”.';btn.hidden=true}};
 }
 </script></body></html>
